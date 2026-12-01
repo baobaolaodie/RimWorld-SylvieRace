@@ -6,11 +6,13 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>SylvieMod</RootNamespace>
     <AssemblyName>SylvieRace</AssemblyName>
-    <OutputPath>..\1.6\Assemblies\</OutputPath>
+    <RimWorldVersion Condition="'$(RimWorldVersion)' == ''">1.6</RimWorldVersion>
+    <OutputPath Condition="'$(RimWorldVersion)' == '1.7'">..\1.7\Assemblies\</OutputPath>
+    <OutputPath Condition="'$(RimWorldVersion)' != '1.7'">..\1.6\Assemblies\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(RimWorldVersion)' != '1.7'">
     <Reference Include="Assembly-CSharp">
       <HintPath>..\..\GameDll\Assembly-CSharp.dll</HintPath>
       <Private>False</Private>
@@ -25,6 +27,32 @@
     </Reference>
     <Reference Include="FacialAnimation">
       <HintPath>..\..\mod2cite\[NL] Facial Animation - WIP\1.6\Assemblies\FacialAnimation.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+  </ItemGroup>
+  <ItemGroup Condition="'$(RimWorldVersion)' == '1.7'">
+    <Reference Include="Assembly-CSharp">
+      <HintPath>..\..\GameDll\1.7\Assembly-CSharp.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="UnityStubs">
+      <HintPath>..\..\GameDll\1.7\UnityStubs.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Waylith">
+      <HintPath>..\..\GameDll\1.7\Waylith.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Waylith.UnityCompat">
+      <HintPath>..\..\GameDll\1.7\Waylith.UnityCompat.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>..\..\GameDll\1.7\0Harmony.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="FacialAnimation">
+      <HintPath>..\..\mod2cite\[NL] Facial Animation - WIP\1.7\Assemblies\FacialAnimation.dll</HintPath>
       <Private>False</Private>
     </Reference>
   </ItemGroup>

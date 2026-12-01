@@ -102,7 +102,8 @@ public class SylvieCatEarRenderNode : PawnRenderNode
             // Set the requestRecache field to true to trigger re-initialization
             // This field is checked in EnsureInitialized via RecacheRequested property
             var field = typeof(PawnRenderNode).GetField("requestRecache", 
-                System.Reflection.BindingFlags.NonPublic | 
+                System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.NonPublic |
                 System.Reflection.BindingFlags.Instance);
             field?.SetValue(this, true);
         }

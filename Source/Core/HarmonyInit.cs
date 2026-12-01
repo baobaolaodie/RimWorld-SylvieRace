@@ -20,7 +20,7 @@ public static class HarmonyInit
         Log.Message("[SylvieMod] HarmonyInit: Starting patch process...");
         
         Harmony harmony = new Harmony(HarmonyId);
-        harmony.PatchAll();
+        harmony.PatchAll(typeof(HarmonyInit).Assembly);
         
         Log.Message("[SylvieMod] HarmonyInit: Patch process completed.");
         LogPatchedMethods(harmony);
