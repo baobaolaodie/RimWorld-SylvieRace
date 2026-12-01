@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<Defs>
+  <FacialAnimation.FaceAnimationDef>
+    <defName>Sylvie_CooldownAnimation</defName>
+    <raceName>Sylvie_Race</raceName>
+    <animationFrames>
+      <li>
+        <duration>30</duration>
+        <browShapeDef>confused</browShapeDef>
+        <mouthShapeDef>m_shape</mouthShapeDef>
+      </li>
+    </animationFrames>
+    <targetJobs>
+      <li>AttackStatic</li>
+    </targetJobs>
+    <priority>10202</priority>
+  </FacialAnimation.FaceAnimationDef>
+</Defs>

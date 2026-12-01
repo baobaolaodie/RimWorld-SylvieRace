@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<Defs>
+  <FacialAnimation.BrowShapeDef>
+    <defName>aiming</defName>
+  </FacialAnimation.BrowShapeDef>
+
+  <FacialAnimation.BrowShapeDef>
+    <defName>confused</defName>
+  </FacialAnimation.BrowShapeDef>
+
+  <FacialAnimation.BrowShapeDef>
+    <defName>sylvie_confused_brow_up</defName>
+  </FacialAnimation.BrowShapeDef>
+
+  <FacialAnimation.BrowShapeDef>
+    <defName>sylvie_confused_brow_down</defName>
+  </FacialAnimation.BrowShapeDef>
+</Defs>

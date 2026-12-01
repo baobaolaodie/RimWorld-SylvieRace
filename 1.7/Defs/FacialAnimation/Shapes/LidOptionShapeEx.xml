@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<Defs>
+  <FacialAnimation.LidOptionShapeDef>
+    <defName>crosshair1</defName>
+  </FacialAnimation.LidOptionShapeDef>
+
+  <FacialAnimation.LidOptionShapeDef>
+    <defName>crosshair2</defName>
+  </FacialAnimation.LidOptionShapeDef>
+
+  <FacialAnimation.LidOptionShapeDef>
+    <defName>crosshair3</defName>
+  </FacialAnimation.LidOptionShapeDef>
+
+  <FacialAnimation.LidOptionShapeDef>
+    <defName>sylvie_sweat1</defName>
+  </FacialAnimation.LidOptionShapeDef>
+
+  <FacialAnimation.LidOptionShapeDef>
+    <defName>sylvie_sweat2</defName>
+  </FacialAnimation.LidOptionShapeDef>
+
+  <FacialAnimation.LidOptionShapeDef>
+    <defName>sylvie_sweat3</defName>
+  </FacialAnimation.LidOptionShapeDef>
+</Defs>
