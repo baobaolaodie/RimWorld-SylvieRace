@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8" ?>
-<Defs>
-  <ThingCategoryDef>
-    <defName>SylvieRace_Apparel</defName>
-    <label>Sylvie Apparel</label>
-    <parent>Apparel</parent>
-  </ThingCategoryDef>
-</Defs>
