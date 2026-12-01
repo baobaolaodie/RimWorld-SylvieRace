@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Patch>
+	<!-- Gate uses the mod display name "Combat Extended" (not the packageId);
+	     keep this file in sync with 1.6/Patches/CE until CE 1.6/1.7 diverge. -->
 	<Operation Class="PatchOperationFindMod">
 		<mods>
-			<li>CETeam.CombatExtended</li>
+			<li>Combat Extended</li>
 		</mods>
 		<match Class="PatchOperationSequence">
 			<operations>
