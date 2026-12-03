@@ -33,7 +33,6 @@ public class SylvieCooldownOverlayComp : ThingComp
     private Graphic? magazineGraphic;
     private Graphic[]? bulletInsertGraphics;
     private Graphic[]? bulletCountGraphics;
-    private int lastReloadLogBucket = -1;
 
     #endregion
 
@@ -152,7 +151,7 @@ public class SylvieCooldownOverlayComp : ThingComp
     }
 
     /// <summary>
-    /// Renders the CE reload overlay using the actual reload job progress.
+    /// 按 CE reload 的实际进度绘制装填 overlay。
     /// </summary>
     private void RenderReloadOverlay(
         SylvieCooldownTracker tracker,
@@ -160,20 +159,13 @@ public class SylvieCooldownOverlayComp : ThingComp
         Vector3 drawPosition,
         Vector3 drawScale)
     {
+        tracker.GetCeReloadState(out float progress, out int sweatFrame);
+
         // CE reload 的汗水按 30 ticks/帧循环，而不是整段只走一次。
-        RenderSweatFrame(tracker.GetCeReloadSweatFrame(), rotation, drawPosition, drawScale);
+        RenderSweatFrame(sweatFrame, rotation, drawPosition, drawScale);
         RenderMagazine(rotation, drawPosition, drawScale);
 
-        float progress = tracker.CeReloadProgress;
         var (insertFrame, bulletCount) = tracker.GetBulletAnimationState(progress, 5);
-
-        int bucket = (int)(progress * 10);
-        if (bucket != lastReloadLogBucket)
-        {
-            lastReloadLogBucket = bucket;
-            SylvieDebug.Message($"[SylvieCE] reload-overlay progress={progress:F2} insert={insertFrame} bullets={bulletCount} rot={rotation}");
-        }
-
         RenderBulletInsert(insertFrame, rotation, drawPosition, drawScale);
         RenderBulletCount(bulletCount, rotation, drawPosition, drawScale);
     }
@@ -215,19 +207,15 @@ public class SylvieCooldownOverlayComp : ThingComp
     #region Component Rendering
 
     /// <summary>
-    /// Renders the sweat overlay based on cooldown progress.
+    /// 按冷却进度绘制汗水。
     /// </summary>
     private void RenderSweat(SylvieCooldownTracker tracker, Rot4 rotation, Vector3 drawPosition, Vector3 drawScale, float progress)
     {
-        // Skip sweat for north rotation (no north texture)
-        if (rotation == Rot4.North)
-            return;
-
         RenderSweatFrame(tracker.GetSweatFrame(progress), rotation, drawPosition, drawScale);
     }
 
     /// <summary>
-    /// Renders a specific sweat frame (CE reload uses a looping 30-tick frame).
+    /// 绘制指定汗水帧；CE reload 使用 30-tick 循环帧。
     /// </summary>
     private void RenderSweatFrame(int sweatFrame, Rot4 rotation, Vector3 drawPosition, Vector3 drawScale)
     {

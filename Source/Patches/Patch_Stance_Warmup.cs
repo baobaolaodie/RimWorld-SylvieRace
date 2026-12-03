@@ -167,12 +167,6 @@ public static class Patch_FaceAnimation_GetCurrentFrame
             frames.Count
         );
 
-        if (SylvieCeCompat.IsCeRangedVerb(verb))
-        {
-            SylvieCeLog.Once("aim:" + verb.GetType().FullName,
-                $"aim verb={verb.GetType().FullName} warmup={verb.WarmupTime} props={verb.verbProps.warmupTime} ticksLeft={warmup.ticksLeft} total={totalWarmupTicks} frame={frameIndex}");
-        }
-
         return frames[frameIndex];
     }
 
@@ -194,12 +188,6 @@ public static class Patch_FaceAnimation_GetCurrentFrame
             int frameIndex = (int)(progress * frames.Count);
             if (frameIndex < 0) frameIndex = 0;
             if (frameIndex >= frames.Count) frameIndex = frames.Count - 1;
-
-            SylvieCeLog.Once("cooldown-face:" + verb!.GetType().FullName,
-                $"cooldown-face state={verb.state} ticksLeft={cooldown.ticksLeft} progress={progress:F2} -> aim-frame={frameIndex}");
-
-            SylvieCeLog.Once("cooldown-aim-frame:" + frameIndex,
-                $"cooldown-aim-frame={frameIndex} ticksLeft={cooldown.ticksLeft} progress={progress:F2}");
 
             return frames[frameIndex];
         }

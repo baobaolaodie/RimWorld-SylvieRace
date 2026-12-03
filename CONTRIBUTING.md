@@ -119,6 +119,12 @@ dotnet build SylvieRace.csproj -c Debug -p:RimWorldVersion=1.7
 
 Debug 输出到 `1.6/AssembliesDev/`、`1.7/AssembliesDev/`，保留开发日志；不要用 Debug 覆盖发布产物。
 
+### CE 版本补丁
+
+- `1.6/Patches/CE/Apparel_Sylvie.xml` 与 `1.7/Patches/CE/Apparel_Sylvie.xml` 各自保留，不合并到根 `Patches/CE`；
+- 当前两份操作相同（只差同步注释），只改 vanilla `statBases`，不依赖 CE-only 字段；
+- 修改一份必须同步另一份；CE 1.6/1.7 字段真正分化后再按版本拆开并注明。
+
 ---
 
 ## 许可证

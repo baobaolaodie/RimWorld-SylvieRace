@@ -6,7 +6,7 @@
 **游戏版本**: RimWorld 1.6 / 1.7（1.7 支持开发中）
 **最后更新**: 2026-12-04
 
-> 多版本说明：`Source/` 根目录是共享代码；`Source/1.6/`、`Source/1.7/` 只放版本特有代码。1.6 是既有基线；1.7+CE/无 CE 与 1.6 CE/无 CE 全部功能测试通过（Debug 档）；1.6 Release 冒烟通过，1.7 Release 冒烟待做。文中标注“1.6”的底层细节仅按 1.6 验证，1.7 差异放版本目录。
+> 多版本说明：`Source/` 根目录是共享代码；`Source/1.6/`、`Source/1.7/` 只放版本特有代码。1.6 是既有基线；1.7+CE/无 CE 与 1.6 CE/无 CE 全部功能测试通过（Debug 档），1.6/1.7 Release 冒烟均通过。文中标注“1.6”的底层细节仅按 1.6 验证，1.7 差异放版本目录。
 
 ---
 
@@ -16,7 +16,7 @@
   - [目录](#目录)
   - [项目概述](#项目概述)
     - [技术栈](#技术栈)
-    - [多版本构建（B2）](#多版本构建b2)
+    - [多版本构建](#多版本构建)
   - [目录结构](#目录结构)
   - [核心架构](#核心架构)
     - [架构图](#架构图)
@@ -77,10 +77,10 @@ SylvieRace 是一个基于 HAR (Human Alien Race) 框架的 RimWorld 种族 Mod�
 
 - **框架**: RimWorld 1.6/1.7 + HAR
 - **语言**: C# (.NET Framework 4.7.2/4.8)
-- **补丁**: Harmony 2.x
+- **补丁**: Harmony 2.x（1.6）/ 3.x（1.7）
 - **可选依赖**: Facial Animation
 
-### 多版本构建（B2）
+### 多版本构建
 
 - **共享代码**：`Source/` 根目录下的 `Core/`、`Components/`、`Patches/` 等，两版共同编译；
 - **版本特有代码**：`Source/1.6/`、`Source/1.7/`，csproj 只编译当前版本目录；
@@ -112,9 +112,8 @@ SylvieRace/
 │   │   ├── SylvieCatEarNodeWorker.cs     # 猫耳渲染工作器（处理偏移和开关）
 │   │   ├── SylvieGameComponent.cs        # 状态管理与事件触发
 │   │   └── SylvieSeekPettingTracker.cs   # 抚摸冷却跟踪
-│   ├── CE/                      # CE 适配 (2个文件)
-│   │   ├── SylvieCeCompat.cs    # CE 包/Verb/JobDriver 探测
-│   │   └── SylvieCeLog.cs       # CE 开发日志（仅 Debug）
+│   ├── CE/                      # CE 适配 (1个文件)
+│   │   └── SylvieCeCompat.cs    # CE 包/Verb/JobDriver 探测
 │   ├── Core/                    # 核心基础设施 (7个文件)
 │   │   ├── HarmonyInit.cs       # Harmony 初始化
 │   │   ├── SylvieDefNames.cs    # Def 名称常量中心
@@ -234,7 +233,6 @@ SylvieRace/
 | `SylvieLog` | [Core/SylvieLog.cs](Core/SylvieLog.cs) | Release 低频 Info：启动/CE 模式、存档迁移 |
 | `SylvieDebug` | [Core/SylvieDebug.cs](Core/SylvieDebug.cs) | Debug 构建开发日志入口，Release 由 `[Conditional("DEBUG")]` 移除 |
 | `SylvieCeCompat` | [CE/SylvieCeCompat.cs](CE/SylvieCeCompat.cs) | CE 包/Verb/JobDriver 运行时探测，避免硬引用 CE 程序集 |
-| `SylvieCeLog` | [CE/SylvieCeLog.cs](CE/SylvieCeLog.cs) | CE 诊断日志（仅 Debug，带去重） |
 | `SylvieAnimationRegistry` | [Animation/SylvieAnimationRegistry.cs](Animation/SylvieAnimationRegistry.cs) | 统一管理 FaceAnimation 到 Pawn 的映射关系 |
 | `SylvieAnimationHelper` | [Animation/SylvieAnimationHelper.cs](Animation/SylvieAnimationHelper.cs) | 提供动画帧计算、反射访问等通用功能 |
 | `SylvieAimingTracker` | [Components/SylvieAimingTracker.cs](Components/SylvieAimingTracker.cs) | 追踪 Sylvie Pawn 的瞄准状态，与面部动画同步 |
@@ -744,7 +742,9 @@ CE 激活且当前 Verb 来自 `CombatExtended` 时，动画时钟走 CE 运行�
 - **装填**：检测 CE `JobDriver_Reload`，按 wait toil 的 `defaultDuration/ticksLeftThisToil` 驱动弹匣/子弹 overlay；脸部使用 `Sylvie_ReloadAnimation`（confused + m_shape）；汗水按 **30 ticks/帧** 循环 3 帧（仅 CE reload）；
 - **非 CE/非 CE 远程动作**：原版瞄准、冷却、overlay 路径不变。
 
-CE 包名同时支持 GitHub 版 `CETeam.CombatExtended` 与 Steam 版 `CETeam.CombatExtended_Steam`。1.6 CE 已通过；1.6 无 CE 与 1.6/1.7 Release 冒烟待做。
+CE 包名同时支持 GitHub 版 `CETeam.CombatExtended` 与 Steam 版 `CETeam.CombatExtended_Steam`。
+
+**CE 版本补丁保留策略**：`1.6/Patches/CE/Apparel_Sylvie.xml` 与 `1.7/Patches/CE/Apparel_Sylvie.xml` 各自保留，不合并到共享 `Patches/CE`。当前两份操作完全相同（只差同步注释），因为该补丁只改 vanilla `statBases`，不使用 CE 的 `PartialArmorExt`、`isSoftArmor`、`softStuffs` 等版本差异字段；版本目录是未来 CE 1.6/1.7 真正分化时的落点。修改时必须同步另一份；CE 字段分化后再按版本分别改并注明。
 
 #### 猫耳渲染系统
 

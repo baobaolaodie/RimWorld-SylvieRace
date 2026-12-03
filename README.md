@@ -307,8 +307,8 @@
 
 | 版本 | 状态 | 说明 |
 |------|------|------|
-| 1.6 | 既有基线 | CE/无 CE 全部功能测试通过（Debug 档）；1.6 Release 冒烟通过 |
-| 1.7 | 支持开发中 | 1.7+CE 与无 CE 全部功能测试通过（Debug 档）；Release 冒烟待做 |
+| 1.6 | 稳定支持 | 兼容 Combat Extended 1.6 |
+| 1.7 | 支持中 | 兼容 Combat Extended 1.7 |
 
 ### DLC 支持
 
@@ -416,8 +416,9 @@ SylvieRace/
 │   ├── Tattoos/             # 纹身定义
 │   └── Traders/             # 贸易商定义
 ├── Source/                  # C# 源码
-│   ├── 1.6/                 # 1.6 版本特有代码（薄壳）
-│   ├── 1.7/                 # 1.7 版本特有代码（薄壳）
+│   ├── 1.6/                 # 1.6 版本特有代码
+│   ├── 1.7/                 # 1.7 版本特有代码
+│   ├── CE/                  # Combat Extended 适配
 │   ├── Animation/           # 动画系统
 │   ├── Components/          # 组件系统
 │   ├── Core/                # 核心模块
@@ -438,13 +439,13 @@ SylvieRace/
 - **1.7 支持（开发中）**:
   - 新增 1.7 目录/程序集与 LoadFolders；
   - 修复 1.7 LoadFolders 根路径、CE 补丁结构、猫耳刷新与 JobDef 翻译；
-  - 1.7 CE、1.7 存读往返、1.6 全量回归待验证
+  - 新增 Combat Extended 1.7 适配
 - **CE 1.7 动画时钟**:
   - 瞄准：CE `Verb.WarmupTime`；冷却：按 CE `Stance_Cooldown` 进度循环 3 帧瞄准
   - 装填：CE `JobDriver_Reload` 进度驱动弹匣/子弹；装填脸使用 confused + 汗水
   - CE 冷却不再重复弹匣/子弹；原版/非 CE 路径不变
-- **日志分离**:
-  - Release 保留 Warning/Error + `SylvieLog.Info`（启动/CE、存档迁移）；Debug 输出 `AssembliesDev`，保留全量开发日志
+- **日志**:
+  - 正式版只保留必要提示；开发日志不进入玩家日志
 - **屠宰产物调整**:
   - 希尔薇被屠宰后产出的肉与普通人肉完全一致，不再生成单独的"希尔薇肉"物品
   - 响应社区反馈：避免商队交易等场合出现具名的"希尔薇肉"

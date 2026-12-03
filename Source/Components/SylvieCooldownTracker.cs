@@ -65,7 +65,6 @@ public class SylvieCooldownTracker : ThingComp
     private Verb? ceLastVerb;
     private int ceLastTicksLeft = -1;
     private int ceTotalCooldownTicks;
-    private int lastReloadLogBucket = -1;
 
     private static readonly Dictionary<Pawn, SylvieCooldownTracker> Trackers = new Dictionary<Pawn, SylvieCooldownTracker>();
 
@@ -122,9 +121,6 @@ public class SylvieCooldownTracker : ThingComp
                 ceLastVerb = verb;
                 ceLastTicksLeft = ticksLeft;
 
-                SylvieCeLog.Once("cooldown",
-                    $"cooldown verb={verb.GetType().FullName} ticksLeft={ticksLeft} total={ceTotalCooldownTicks}");
-
                 if (ceTotalCooldownTicks <= 0)
                     return 1f;
 
@@ -171,27 +167,47 @@ public class SylvieCooldownTracker : ThingComp
     public bool IsInCeReload => SylvieCeCompat.IsCeReloadDriver(Pawn.jobs?.curDriver);
 
     /// <summary>
-    /// CE reload 汗水循环帧（30 ticks/帧，1..3），仅 CE reload 使用。
+    /// 读取一次 reload 计时，供进度/汗水共用，避免每帧重复反射。
     /// </summary>
-    public int GetCeReloadSweatFrame()
+    private bool TryGetCeReloadTiming(out int total, out int ticksLeft)
     {
+        total = 0;
+        ticksLeft = 0;
+
         JobDriver? driver = Pawn.jobs?.curDriver;
         if (!SylvieCeCompat.IsCeReloadDriver(driver))
-            return 1;
+            return false;
 
         Toil? toil = SylvieCeCompat.GetCurrentToil(driver!);
         if (toil == null)
-            return 1;
+            return false;
 
-        int total = toil.defaultDuration;
+        total = toil.defaultDuration;
         if (total <= 0)
-            return 1;
+            return false;
 
-        int ticksLeft = SylvieAnimationHelper.GetPrivateFieldValue<int>(driver!, "ticksLeftThisToil");
+        ticksLeft = SylvieAnimationHelper.GetPrivateFieldValue<int>(driver!, "ticksLeftThisToil");
+        return true;
+    }
+
+    /// <summary>
+    /// CE reload 的进度与 30-tick 汗水循环帧（1..3），一次读取。
+    /// </summary>
+    public void GetCeReloadState(out float progress, out int sweatFrame)
+    {
+        progress = 0f;
+        sweatFrame = 1;
+
+        if (!TryGetCeReloadTiming(out int total, out int ticksLeft))
+            return;
+
+        progress = 1f - (float)ticksLeft / total;
+        if (progress < 0f) progress = 0f;
+        if (progress > 1f) progress = 1f;
+
         int elapsed = total - ticksLeft;
         if (elapsed < 0) elapsed = 0;
-
-        return 1 + (elapsed / 30) % 3;
+        sweatFrame = 1 + (elapsed / 30) % 3;
     }
 
     /// <summary>
@@ -201,31 +217,7 @@ public class SylvieCooldownTracker : ThingComp
     {
         get
         {
-            JobDriver? driver = Pawn.jobs?.curDriver;
-            if (!SylvieCeCompat.IsCeReloadDriver(driver))
-                return 0f;
-
-            Toil? toil = SylvieCeCompat.GetCurrentToil(driver!);
-            if (toil == null)
-                return 0f;
-
-            int total = toil.defaultDuration;
-            if (total <= 0)
-                return 1f;
-
-            int ticksLeft = SylvieAnimationHelper.GetPrivateFieldValue<int>(driver!, "ticksLeftThisToil");
-            float progress = 1f - (float)ticksLeft / total;
-
-            if (progress < 0f) progress = 0f;
-            if (progress > 1f) progress = 1f;
-
-            int bucket = (int)(progress * 10);
-            if (bucket != lastReloadLogBucket)
-            {
-                lastReloadLogBucket = bucket;
-                SylvieDebug.Message($"[SylvieCE] reload driver={driver!.GetType().FullName} toil={toil.GetType().Name} total={total} left={ticksLeft} progress={progress:F2}");
-            }
-
+            GetCeReloadState(out float progress, out _);
             return progress;
         }
     }

@@ -49,8 +49,7 @@ public class SylvieCatEarComp : ThingComp
     private bool shouldRender = false;
 
     /// <summary>
-    /// Last render node created for the current render tree.
-    /// Runtime-only cache; used to decide whether a tree rebuild is actually needed.
+    /// 当前渲染树最后创建的节点；仅运行时缓存，用于判断是否需要重建。
     /// </summary>
     private SylvieCatEarRenderNode? lastCreatedNode;
 
@@ -74,7 +73,7 @@ public class SylvieCatEarComp : ThingComp
     public bool ShouldRender => shouldRender;
 
     /// <summary>
-    /// Gets whether this comp has already produced a render node.
+    /// 是否已经创建过渲染节点。
     /// </summary>
     public bool HasRenderNode => lastCreatedNode != null;
 

@@ -35,16 +35,16 @@ public static class SylvieCeCompat
     {
         get
         {
+            if (ceActive.HasValue)
+                return ceActive.Value;
+
             bool active = ModsConfig.IsActive(CePackageId)
                 || ModsConfig.IsActive(CeSteamPackageId);
-            if (ceActive != active)
-            {
-                // 延迟到首次真正判定时输出，避免 HarmonyInit 阶段 ModsConfig 尚未就绪。
-                if (active)
-                    SylvieLog.Info("[SylvieMod] Combat Extended animation clock enabled");
-                SylvieDebug.Message($"[SylvieCE] active={active}");
-                ceActive = active;
-            }
+
+            // 延迟到首次真正判定时输出，避免 HarmonyInit 阶段 ModsConfig 尚未就绪。
+            if (active)
+                SylvieLog.Info("[SylvieMod] Combat Extended animation clock enabled");
+            ceActive = active;
             return active;
         }
     }
@@ -54,14 +54,10 @@ public static class SylvieCeCompat
     /// </summary>
     public static bool IsCeRangedVerb(Verb? verb)
     {
-        if (verb == null || !IsCeActive)
+        if (verb == null || !IsCeActive || verb.verbProps.IsMeleeAttack)
             return false;
 
-        string asm = verb.GetType().Assembly.GetName().Name;
-        SylvieCeLog.Once("verb:" + verb.GetType().FullName + ":" + asm,
-            $"verb={verb.GetType().FullName} asm={asm} warmup={verb.WarmupTime} props={verb.verbProps.warmupTime}");
-
-        return asm == "CombatExtended";
+        return verb.GetType().Assembly.GetName().Name == "CombatExtended";
     }
 
     /// <summary>
@@ -72,11 +68,7 @@ public static class SylvieCeCompat
         if (driver == null || !IsCeActive)
             return false;
 
-        string asm = driver.GetType().Assembly.GetName().Name;
-        SylvieCeLog.Once("driver:" + driver.GetType().FullName + ":" + asm,
-            $"driver={driver.GetType().FullName} asm={asm}");
-
-        return asm == "CombatExtended"
+        return driver.GetType().Assembly.GetName().Name == "CombatExtended"
             && driver.GetType().Name == "JobDriver_Reload";
     }
 
