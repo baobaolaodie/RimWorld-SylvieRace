@@ -62,6 +62,10 @@ public static class SylvieComponentRegistry
         }
 
         Log.Message($"[SylvieMod] Finished registering components for {pawn.LabelShort}, new comp count: {pawn.AllComps.Count}");
+
+        // 组件是 SpawnSetup 之后补进来的；如果 render tree 已经建好，
+        // CompRenderNodes 不会自动重跑，先标记重建，避免猫耳节点缺失。
+        pawn.Drawer?.renderer?.renderTree?.SetDirty();
     }
 
     /// <summary>
