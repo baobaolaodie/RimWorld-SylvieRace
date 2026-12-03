@@ -6,7 +6,7 @@
 **游戏版本**: RimWorld 1.6 / 1.7（1.7 支持开发中）
 **最后更新**: 2026-12-04
 
-> 多版本说明：`Source/` 根目录是共享代码；`Source/1.6/`、`Source/1.7/` 只放版本特有代码。1.6 是既有基线；1.7+CE 与 1.7 无 CE 测试全部通过（Debug 档）；1.6 全量回归与 1.7 Release 冒烟待做。文中标注“1.6”的底层细节仅按 1.6 验证，1.7 差异放版本目录。
+> 多版本说明：`Source/` 根目录是共享代码；`Source/1.6/`、`Source/1.7/` 只放版本特有代码。1.6 是既有基线；1.7+CE/无 CE 与 1.6 CE 测试通过（Debug 档）；1.6 无 CE、1.6/1.7 Release 冒烟待做。文中标注“1.6”的底层细节仅按 1.6 验证，1.7 差异放版本目录。
 
 ---
 
@@ -744,7 +744,7 @@ CE 激活且当前 Verb 来自 `CombatExtended` 时，动画时钟走 CE 运行�
 - **装填**：检测 CE `JobDriver_Reload`，按 wait toil 的 `defaultDuration/ticksLeftThisToil` 驱动弹匣/子弹 overlay；脸部使用 `Sylvie_ReloadAnimation`（confused + m_shape）；汗水按 **30 ticks/帧** 循环 3 帧（仅 CE reload）；
 - **非 CE/非 CE 远程动作**：原版瞄准、冷却、overlay 路径不变。
 
-CE 1.7 当前为开发分支（Combat Extended 17.0）；1.6 CE 与 1.7 无 CE 最新 DLL 仍需回归。
+CE 包名同时支持 GitHub 版 `CETeam.CombatExtended` 与 Steam 版 `CETeam.CombatExtended_Steam`。1.6 CE 已通过；1.6 无 CE 与 1.6/1.7 Release 冒烟待做。
 
 #### 猫耳渲染系统
 

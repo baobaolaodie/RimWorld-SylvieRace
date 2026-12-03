@@ -18,6 +18,11 @@ public static class SylvieCeCompat
     /// </summary>
     public const string CePackageId = "CETeam.CombatExtended";
 
+    /// <summary>
+    /// Steam 版 CE 的 packageId（1.6 常见）。
+    /// </summary>
+    public const string CeSteamPackageId = "CETeam.CombatExtended_Steam";
+
     private static readonly PropertyInfo? CurToilProperty = typeof(JobDriver)
         .GetProperty("CurToil", BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance);
 
@@ -30,9 +35,13 @@ public static class SylvieCeCompat
     {
         get
         {
-            bool active = ModsConfig.IsActive(CePackageId);
+            bool active = ModsConfig.IsActive(CePackageId)
+                || ModsConfig.IsActive(CeSteamPackageId);
             if (ceActive != active)
             {
+                // 延迟到首次真正判定时输出，避免 HarmonyInit 阶段 ModsConfig 尚未就绪。
+                if (active)
+                    SylvieLog.Info("[SylvieMod] Combat Extended animation clock enabled");
                 SylvieDebug.Message($"[SylvieCE] active={active}");
                 ceActive = active;
             }
