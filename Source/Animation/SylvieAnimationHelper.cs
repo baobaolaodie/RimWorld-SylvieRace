@@ -134,7 +134,16 @@ public static class SylvieAnimationHelper
 
         if (!fields.TryGetValue(fieldName, out var field))
         {
-            field = type.GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);
+            // 私有字段可能声明在基类（例如 JobDriver.ticksLeftThisToil），
+            // Type.GetField 不会自动向上查找，必须逐级遍历。
+            field = null;
+            for (Type? current = type; current != null; current = current.BaseType)
+            {
+                field = current.GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public);
+                if (field != null)
+                    break;
+            }
+
             if (field != null)
             {
                 fields[fieldName] = field;

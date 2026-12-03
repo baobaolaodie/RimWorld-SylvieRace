@@ -6,7 +6,7 @@
 **游戏版本**: RimWorld 1.6 / 1.7（1.7 支持开发中）
 **最后更新**: 2026-12-04
 
-> 多版本说明：`Source/` 根目录是共享代码；`Source/1.6/`、`Source/1.7/` 只放版本特有代码。1.6 是既有基线；1.7 的无 CE 加载、猫耳、瞄准/冷却 FA、翻译已验证，1.7 CE 与 1.6 全量回归待做。文中标注“1.6”的底层细节仅按 1.6 验证，1.7 差异放版本目录。
+> 多版本说明：`Source/` 根目录是共享代码；`Source/1.6/`、`Source/1.7/` 只放版本特有代码。1.6 是既有基线；1.7+CE 的基础适配/动画节奏已验证，1.7 无 CE 最新 DLL 与 1.6 全量回归待做。文中标注“1.6”的底层细节仅按 1.6 验证，1.7 差异放版本目录。
 
 ---
 
@@ -86,7 +86,8 @@ SylvieRace 是一个基于 HAR (Human Alien Race) 框架的 RimWorld 种族 Mod�
 - **版本特有代码**：`Source/1.6/`、`Source/1.7/`，csproj 只编译当前版本目录；
 - **边界规则**：1.7-only API 只能写在 `Source/1.7/`，1.6-only 写在 `Source/1.6/`；共享代码不得直接引用；
 - **构建校验**：在 `Source/` 下执行 `dotnet build SylvieRace.csproj -c Release`（1.6）与 `dotnet build SylvieRace.csproj -c Release -p:RimWorldVersion=1.7`（1.7），两条都必须通过；
-- **输出**：`1.6/Assemblies/`、`1.7/Assemblies/`。
+- **输出**：Release 到 `1.6/Assemblies/`、`1.7/Assemblies/`；Debug 到 `1.6/AssembliesDev/`、`1.7/AssembliesDev/`；
+- **日志分离**：Release 通过 `SylvieDebug` 的 `[Conditional("DEBUG")]` 移除所有 `Log.Message`，玩家日志只保留 Warning/Error；Debug 构建保留 `[SylvieMod]` / `[SylvieCE]` 开发日志。
 
 ---
 
@@ -722,6 +723,17 @@ public (int insertFrame, int bulletCount) GetBulletAnimationState()
     return (insertFrame, bulletCount);
 }
 ```
+
+#### CE 适配（1.7）
+
+CE 激活且当前 Verb 来自 `CombatExtended` 时，动画时钟走 CE 运行时：
+
+- **瞄准**：使用 `Verb.WarmupTime`（CE 的实际 warmup，含武器/弹道倍率）；
+- **冷却**：按 `Stance_Cooldown` 进度循环播放 3 帧瞄准动画；冷却期间只保留汗水，不再画弹匣/子弹；
+- **装填**：检测 CE `JobDriver_Reload`，按 wait toil 的 `defaultDuration/ticksLeftThisToil` 驱动弹匣/子弹 overlay；脸部使用 `Sylvie_ReloadAnimation`（confused + m_shape），并复用汗水；
+- **非 CE/非 CE 远程动作**：原版瞄准、冷却、overlay 路径不变。
+
+CE 1.7 当前为开发分支（Combat Extended 17.0）；1.6 CE 与 1.7 无 CE 最新 DLL 仍需回归。
 
 #### 猫耳渲染系统
 

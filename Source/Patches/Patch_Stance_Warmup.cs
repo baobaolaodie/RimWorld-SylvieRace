@@ -130,7 +130,7 @@ public static class Patch_FaceAnimation_GetCurrentFrame
         // Handle cooldown phase
         if (curStance is Stance_Cooldown cooldown)
         {
-            __result = CalculateCooldownFrame(cooldown, frames);
+            __result = CalculateCooldownFrame(cooldown, frames, pawn);
             return false;
         }
 
@@ -150,7 +150,11 @@ public static class Patch_FaceAnimation_GetCurrentFrame
         if (verb == null)
             return null;
 
-        float warmupTime = verb.verbProps.warmupTime;
+        // CE 的 Verb 会重写 WarmupTime（含武器/弹道倍率）；
+        // 原版/非 CE 继续用 verbProps.warmupTime，保证既有行为不变。
+        float warmupTime = SylvieCeCompat.IsCeRangedVerb(verb)
+            ? verb.WarmupTime
+            : verb.verbProps.warmupTime;
         float aimingDelayFactor = pawn.GetStatValue(StatDefOf.AimingDelayFactor);
         int totalWarmupTicks = (warmupTime * aimingDelayFactor).SecondsToTicks();
 
@@ -163,6 +167,12 @@ public static class Patch_FaceAnimation_GetCurrentFrame
             frames.Count
         );
 
+        if (SylvieCeCompat.IsCeRangedVerb(verb))
+        {
+            SylvieCeLog.Once("aim:" + verb.GetType().FullName,
+                $"aim verb={verb.GetType().FullName} warmup={verb.WarmupTime} props={verb.verbProps.warmupTime} ticksLeft={warmup.ticksLeft} total={totalWarmupTicks} frame={frameIndex}");
+        }
+
         return frames[frameIndex];
     }
 
@@ -171,17 +181,36 @@ public static class Patch_FaceAnimation_GetCurrentFrame
     /// </summary>
     private static FaceAnimationDef.AnimationFrame? CalculateCooldownFrame(
         Stance_Cooldown cooldown,
-        List<FaceAnimationDef.AnimationFrame> frames)
+        List<FaceAnimationDef.AnimationFrame> frames,
+        Pawn pawn)
     {
         Verb? verb = cooldown.verb;
 
-        // During burst firing, show last frame
+        // CE 冷却：按 CE 冷却进度完整播放瞄准 3 帧，不再停在最后一帧/绿点。
+        if (SylvieCeCompat.IsCeRangedVerb(verb))
+        {
+            var tracker = SylvieCooldownTracker.GetTracker(pawn);
+            float progress = tracker?.CooldownProgress ?? 0f;
+            int frameIndex = (int)(progress * frames.Count);
+            if (frameIndex < 0) frameIndex = 0;
+            if (frameIndex >= frames.Count) frameIndex = frames.Count - 1;
+
+            SylvieCeLog.Once("cooldown-face:" + verb!.GetType().FullName,
+                $"cooldown-face state={verb.state} ticksLeft={cooldown.ticksLeft} progress={progress:F2} -> aim-frame={frameIndex}");
+
+            SylvieCeLog.Once("cooldown-aim-frame:" + frameIndex,
+                $"cooldown-aim-frame={frameIndex} ticksLeft={cooldown.ticksLeft} progress={progress:F2}");
+
+            return frames[frameIndex];
+        }
+
+        // 原版 burst 保留最后一帧
         if (verb != null && verb.state == VerbState.Bursting)
         {
             return frames[frames.Count - 1];
         }
 
-        // During cooldown, show confused expression
+        // 原版冷却保持 confused
         return GetCooldownFrame();
     }
 

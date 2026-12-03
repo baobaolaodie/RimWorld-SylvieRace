@@ -3,6 +3,7 @@
 
 #nullable enable
 using Verse;
+using Verse.AI;
 using RimWorld;
 using System.Collections.Generic;
 
@@ -60,6 +61,12 @@ public class SylvieCooldownTracker : ThingComp
     private int totalCooldownTicks = 0;
     private Verb? lastVerb;
 
+    // CE 专用冷却起点/总时长；运行时缓存，不写存档。
+    private Verb? ceLastVerb;
+    private int ceLastTicksLeft = -1;
+    private int ceTotalCooldownTicks;
+    private int lastReloadLogBucket = -1;
+
     private static readonly Dictionary<Pawn, SylvieCooldownTracker> Trackers = new Dictionary<Pawn, SylvieCooldownTracker>();
 
     #endregion
@@ -106,7 +113,26 @@ public class SylvieCooldownTracker : ThingComp
             Verb verb = stance.verb;
             int ticksLeft = stance.ticksLeft;
 
-            // 检测新的冷却周期
+            // CE 武器的冷却总长由 CE 运行时决定；用每次冷却起始的 ticksLeft 锁定总长。
+            if (SylvieCeCompat.IsCeRangedVerb(verb))
+            {
+                if (ceLastVerb != verb || ticksLeft > ceLastTicksLeft)
+                    ceTotalCooldownTicks = ticksLeft;
+
+                ceLastVerb = verb;
+                ceLastTicksLeft = ticksLeft;
+
+                SylvieCeLog.Once("cooldown",
+                    $"cooldown verb={verb.GetType().FullName} ticksLeft={ticksLeft} total={ceTotalCooldownTicks}");
+
+                if (ceTotalCooldownTicks <= 0)
+                    return 1f;
+
+                int ceElapsedTicks = ceTotalCooldownTicks - ticksLeft;
+                return (float)ceElapsedTicks / ceTotalCooldownTicks;
+            }
+
+            // 原版/非 CE：保持既有逻辑不变
             // 当 lastVerb 为 null（存档加载后）或 verb 改变时，重新初始化
             if (lastVerb != verb)
             {
@@ -124,6 +150,59 @@ public class SylvieCooldownTracker : ThingComp
 
             int elapsedTicks = totalCooldownTicks - ticksLeft;
             return (float)elapsedTicks / totalCooldownTicks;
+        }
+    }
+
+    /// <summary>
+    /// 当前是否是 CE 远程武器的冷却（用于区分 CE 冷却和 CE reload）。
+    /// </summary>
+    public bool IsCeRangedCooldown
+    {
+        get
+        {
+            var stance = Pawn.stances?.curStance as Stance_Cooldown;
+            return stance != null && SylvieCeCompat.IsCeRangedVerb(stance.verb);
+        }
+    }
+
+    /// <summary>
+    /// 当前是否处于 CE 的装填 job（JobDriver_Reload）。
+    /// </summary>
+    public bool IsInCeReload => SylvieCeCompat.IsCeReloadDriver(Pawn.jobs?.curDriver);
+
+    /// <summary>
+    /// CE 装填进度（0-1），来自当前 reload toil 的 defaultDuration / ticksLeftThisToil。
+    /// </summary>
+    public float CeReloadProgress
+    {
+        get
+        {
+            JobDriver? driver = Pawn.jobs?.curDriver;
+            if (!SylvieCeCompat.IsCeReloadDriver(driver))
+                return 0f;
+
+            Toil? toil = SylvieCeCompat.GetCurrentToil(driver!);
+            if (toil == null)
+                return 0f;
+
+            int total = toil.defaultDuration;
+            if (total <= 0)
+                return 1f;
+
+            int ticksLeft = SylvieAnimationHelper.GetPrivateFieldValue<int>(driver!, "ticksLeftThisToil");
+            float progress = 1f - (float)ticksLeft / total;
+
+            if (progress < 0f) progress = 0f;
+            if (progress > 1f) progress = 1f;
+
+            int bucket = (int)(progress * 10);
+            if (bucket != lastReloadLogBucket)
+            {
+                lastReloadLogBucket = bucket;
+                SylvieDebug.Message($"[SylvieCE] reload driver={driver!.GetType().FullName} toil={toil.GetType().Name} total={total} left={ticksLeft} progress={progress:F2}");
+            }
+
+            return progress;
         }
     }
 
@@ -166,8 +245,16 @@ public class SylvieCooldownTracker : ThingComp
     /// </summary>
     /// <returns>Sweat frame number (1, 2, or 3)</returns>
     public int GetSweatFrame()
+        => GetSweatFrame(CooldownProgress);
+
+    /// <summary>
+    /// 按任意进度取得汗水帧（CE reload 复用同一套阈值）。
+    /// </summary>
+    public int GetSweatFrame(float progress)
     {
-        float progress = CooldownProgress;
+        if (progress < 0f) progress = 0f;
+        if (progress > 1f) progress = 1f;
+
         if (progress < SweatFrame1Threshold) return 1;
         if (progress < SweatFrame2Threshold) return 2;
         return 3;
@@ -178,13 +265,26 @@ public class SylvieCooldownTracker : ThingComp
     /// </summary>
     /// <returns>Tuple containing insert frame (0-3) and bullet count (1-5)</returns>
     public (int insertFrame, int bulletCount) GetBulletAnimationState()
+        => GetBulletAnimationState(CooldownProgress);
+
+    public (int insertFrame, int bulletCount) GetBulletAnimationState(float progress)
+        => GetBulletAnimationState(progress, BulletAnimationCycles);
+
+    /// <summary>
+    /// 按任意进度/循环数计算弹匣/子弹动画状态。
+    /// </summary>
+    public (int insertFrame, int bulletCount) GetBulletAnimationState(float progress, int cycles)
     {
-        float progress = CooldownProgress;
+        if (cycles <= 0)
+            cycles = 1;
 
-        int cycle = (int)(progress * BulletAnimationCycles);
-        if (cycle >= BulletAnimationCycles) cycle = BulletAnimationCycles - 1;
+        if (progress < 0f) progress = 0f;
+        if (progress > 1f) progress = 1f;
 
-        float cycleProgress = (progress * BulletAnimationCycles) - cycle;
+        int cycle = (int)(progress * cycles);
+        if (cycle >= cycles) cycle = cycles - 1;
+
+        float cycleProgress = (progress * cycles) - cycle;
 
         int insertFrame = CalculateInsertFrame(cycleProgress);
         int bulletCount = CalculateBulletCount(cycle);
@@ -228,6 +328,9 @@ public class SylvieCooldownTracker : ThingComp
         {
             cooldownStartTick = -1;
             lastVerb = null;
+            ceLastVerb = null;
+            ceLastTicksLeft = -1;
+            ceTotalCooldownTicks = 0;
         }
     }
 

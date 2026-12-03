@@ -34,7 +34,7 @@ public class SylvieGameComponent : GameComponent
         // 检查 Sylvie 是否仍然有效
         if (sylviePawn != null && (sylviePawn.Dead || sylviePawn.Destroyed))
         {
-            Log.Message("[SylvieMod] Sylvie is no longer alive, clearing reference");
+            SylvieDebug.Message("[SylvieMod] Sylvie is no longer alive, clearing reference");
             sylviePawn = null;
             hediffTriggered = true; // 防止继续触发 Hediff
         }
@@ -132,7 +132,7 @@ public class SylvieGameComponent : GameComponent
     /// </summary>
     private void PerformDataMigration()
     {
-        Log.Message($"[SylvieMod] Migrating save data from v{saveDataVersion} to v{CURRENT_SAVE_VERSION}");
+        SylvieDebug.Message($"[SylvieMod] Migrating save data from v{saveDataVersion} to v{CURRENT_SAVE_VERSION}");
         // 当前版本无需特殊迁移逻辑，未来版本可在此添加
     }
 
@@ -165,14 +165,14 @@ public class SylvieGameComponent : GameComponent
                 {
                     SylvieComponentRegistry.RegisterAllComponents(pawn);
                     registeredCount++;
-                    Log.Message($"[SylvieMod] Registered components for existing Sylvie: {pawn.LabelShort}");
+                    SylvieDebug.Message($"[SylvieMod] Registered components for existing Sylvie: {pawn.LabelShort}");
                 }
             }
         }
         
         if (registeredCount > 0)
         {
-            Log.Message($"[SylvieMod] Total Sylvie pawns registered: {registeredCount}");
+            SylvieDebug.Message($"[SylvieMod] Total Sylvie pawns registered: {registeredCount}");
         }
     }
 }

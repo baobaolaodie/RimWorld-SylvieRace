@@ -62,7 +62,7 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
         Pawn? target = FindBestTarget(pawn);
         if (target == null)
         {
-            Log.Message($"[SylvieMod] {pawn.LabelShort}: [6/7] Target check - found: null, passed: False");
+            SylvieDebug.Message($"[SylvieMod] {pawn.LabelShort}: [6/7] Target check - found: null, passed: False");
             return null!;
         }
 
@@ -70,7 +70,7 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
         JobDef? seekPettingJobDef = SylvieDefNames.Job_SeekPettingDef;
         if (seekPettingJobDef == null)
         {
-            Log.Message($"[SylvieMod] {pawn.LabelShort}: [7/7] JobDef check - found: False");
+            SylvieDebug.Message($"[SylvieMod] {pawn.LabelShort}: [7/7] JobDef check - found: False");
             return null!;
         }
 
@@ -82,7 +82,7 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
         job.locomotionUrgency = LocomotionUrgency.Jog;
         job.expiryInterval = 5000;
 
-        Log.Message($"[SylvieMod] {pawn.LabelShort}: ====== SUCCESS! Assigned seek petting job to {target.LabelShort} ======");
+        SylvieDebug.Message($"[SylvieMod] {pawn.LabelShort}: ====== SUCCESS! Assigned seek petting job to {target.LabelShort} ======");
         return job;
     }
 
@@ -157,12 +157,12 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
         
         if (!checkPassed)
         {
-            Log.Message($"[SylvieMod] {pawn.LabelShort}: [1/7] Interval check failed - ticksSinceLast: {ticksSinceLastCheck}, roll: {checkRoll:F4} ({checkRoll*100:F1}%), required: <= {CheckChance:F2} ({CheckChance*100:F0}%)");
+            SylvieDebug.Message($"[SylvieMod] {pawn.LabelShort}: [1/7] Interval check failed - ticksSinceLast: {ticksSinceLastCheck}, roll: {checkRoll:F4} ({checkRoll*100:F1}%), required: <= {CheckChance:F2} ({CheckChance*100:F0}%)");
             failReason = "Probability check failed";
             return false;
         }
         
-        Log.Message($"[SylvieMod] {pawn.LabelShort}: [1/7] Interval check passed - ticksSinceLast: {ticksSinceLastCheck}, roll: {checkRoll:F4} ({checkRoll*100:F1}%)");
+        SylvieDebug.Message($"[SylvieMod] {pawn.LabelShort}: [1/7] Interval check passed - ticksSinceLast: {ticksSinceLastCheck}, roll: {checkRoll:F4} ({checkRoll*100:F1}%)");
         return true;
     }
 
@@ -175,7 +175,7 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
         
         bool agePassed = SylvieValidationUtils.MeetsAgeRequirement(pawn, MinAgeYears);
         int currentAge = pawn.ageTracker.AgeBiologicalYears;
-        Log.Message($"[SylvieMod] {pawn.LabelShort}: [2/7] Age check - current: {currentAge}, required: >= {MinAgeYears}, passed: {agePassed}");
+        SylvieDebug.Message($"[SylvieMod] {pawn.LabelShort}: [2/7] Age check - current: {currentAge}, required: >= {MinAgeYears}, passed: {agePassed}");
         
         if (!agePassed)
         {
@@ -198,7 +198,7 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
         bool inMentalState = pawn.InMentalState;
         bool statePassed = SylvieValidationUtils.IsValidStateForPetting(pawn);
         
-        Log.Message($"[SylvieMod] {pawn.LabelShort}: [3/7] State check - Awake: {isAwake}, Downed: {isDowned}, MentalState: {inMentalState}, passed: {statePassed}");
+        SylvieDebug.Message($"[SylvieMod] {pawn.LabelShort}: [3/7] State check - Awake: {isAwake}, Downed: {isDowned}, MentalState: {inMentalState}, passed: {statePassed}");
         
         if (!statePassed)
         {
@@ -221,7 +221,7 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
         int remainingCooldown = inCooldown ? tracker!.GetCooldownRemaining(pawn) : 0;
         int remainingHours = remainingCooldown / GenDate.TicksPerHour;
         
-        Log.Message($"[SylvieMod] {pawn.LabelShort}: [4/7] Cooldown check - trackerExists: {tracker != null}, inCooldown: {inCooldown}, remaining: {remainingCooldown} ticks (~{remainingHours}h), passed: {!inCooldown}");
+        SylvieDebug.Message($"[SylvieMod] {pawn.LabelShort}: [4/7] Cooldown check - trackerExists: {tracker != null}, inCooldown: {inCooldown}, remaining: {remainingCooldown} ticks (~{remainingHours}h), passed: {!inCooldown}");
         
         if (inCooldown)
         {
@@ -242,7 +242,7 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
         string? currentJobName = pawn.CurJob?.def?.defName ?? "null (idle)";
         bool idlePassed = SylvieValidationUtils.IsAvailableForPetting(pawn);
         
-        Log.Message($"[SylvieMod] {pawn.LabelShort}: [5/7] Idle check - currentJob: {currentJobName}, passed: {idlePassed}");
+        SylvieDebug.Message($"[SylvieMod] {pawn.LabelShort}: [5/7] Idle check - currentJob: {currentJobName}, passed: {idlePassed}");
         
         if (!idlePassed)
         {
@@ -266,23 +266,23 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
     {
         if (sylvie.Map == null)
         {
-            Log.Message($"[SylvieMod] {sylvie.LabelShort}: FindBestTarget - Map is null");
+            SylvieDebug.Message($"[SylvieMod] {sylvie.LabelShort}: FindBestTarget - Map is null");
             return null;
         }
 
         Map map = sylvie.Map;
         IEnumerable<Pawn> allPawns = map.mapPawns.SpawnedPawnsInFaction(sylvie.Faction);
-        Log.Message($"[SylvieMod] {sylvie.LabelShort}: FindBestTarget - total pawns in faction: {allPawns.Count()}");
+        SylvieDebug.Message($"[SylvieMod] {sylvie.LabelShort}: FindBestTarget - total pawns in faction: {allPawns.Count()}");
         
         IEnumerable<Pawn> candidates = allPawns.Where(p => SylvieValidationUtils.IsValidPettingTarget(p, sylvie, MaxSearchDistance));
 
         if (!candidates.Any())
         {
-            Log.Message($"[SylvieMod] {sylvie.LabelShort}: FindBestTarget - no valid candidates found");
+            SylvieDebug.Message($"[SylvieMod] {sylvie.LabelShort}: FindBestTarget - no valid candidates found");
             return null;
         }
 
-        Log.Message($"[SylvieMod] {sylvie.LabelShort}: FindBestTarget - found {candidates.Count()} candidate(s)");
+        SylvieDebug.Message($"[SylvieMod] {sylvie.LabelShort}: FindBestTarget - found {candidates.Count()} candidate(s)");
 
         return SelectBestCandidate(candidates, sylvie);
     }
@@ -303,7 +303,7 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
             int opinion = sylvie.relations?.OpinionOf(candidate) ?? 0;
             float? targetMood = candidate.needs?.mood?.CurLevelPercentage;
             float distance = sylvie.Position.DistanceTo(candidate.Position);
-            Log.Message($"[SylvieMod] {sylvie.LabelShort}: Candidate {candidate.LabelShort} - opinion: {opinion}, mood: {targetMood?.ToString("F2") ?? "null"}, distance: {distance:F1}, score: {score:F2}");
+            SylvieDebug.Message($"[SylvieMod] {sylvie.LabelShort}: Candidate {candidate.LabelShort} - opinion: {opinion}, mood: {targetMood?.ToString("F2") ?? "null"}, distance: {distance:F1}, score: {score:F2}");
         }
 
         // Sort by score descending, then by distance
@@ -321,7 +321,7 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
         Pawn? bestTarget = scoredCandidates[0].pawn;
         if (bestTarget != null)
         {
-            Log.Message($"[SylvieMod] {sylvie.LabelShort}: Best target selected: {bestTarget.LabelShort} with score {scoredCandidates[0].score:F2}");
+            SylvieDebug.Message($"[SylvieMod] {sylvie.LabelShort}: Best target selected: {bestTarget.LabelShort} with score {scoredCandidates[0].score:F2}");
         }
         return bestTarget;
     }
@@ -370,7 +370,7 @@ public class JobGiver_SeekPetting : ThinkNode_JobGiver
         Job? curJob = pawn.CurJob;
         if (curJob != null && !SylvieValidationUtils.IsCriticalJob(curJob.def))
         {
-            Log.Message($"[SylvieMod] {pawn.LabelShort}: Interrupting current job {curJob.def.defName}");
+            SylvieDebug.Message($"[SylvieMod] {pawn.LabelShort}: Interrupting current job {curJob.def.defName}");
             pawn.jobs?.EndCurrentJob(JobCondition.InterruptForced);
         }
     }

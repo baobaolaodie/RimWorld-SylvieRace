@@ -9,6 +9,9 @@
     <RimWorldVersion Condition="'$(RimWorldVersion)' == ''">1.6</RimWorldVersion>
     <OutputPath Condition="'$(RimWorldVersion)' == '1.7'">..\1.7\Assemblies\</OutputPath>
     <OutputPath Condition="'$(RimWorldVersion)' != '1.7'">..\1.6\Assemblies\</OutputPath>
+    <!-- Debug = 开发档（带开发日志）；Release = 玩家档（Log.Message 全部移除） -->
+    <OutputPath Condition="'$(Configuration)' == 'Debug' and '$(RimWorldVersion)' == '1.7'">..\1.7\AssembliesDev\</OutputPath>
+    <OutputPath Condition="'$(Configuration)' == 'Debug' and '$(RimWorldVersion)' != '1.7'">..\1.6\AssembliesDev\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
   </PropertyGroup>

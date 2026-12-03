@@ -213,7 +213,7 @@ public static class SylviePawnGenerator
 
         pawn.story.hairDef = hair;
         pawn.Drawer?.renderer?.SetAllGraphicsDirty();
-        Log.Message($"[SylvieMod] Assigned exclusive hairstyle '{hair.defName}' to {pawn.LabelShort}");
+        SylvieDebug.Message($"[SylvieMod] Assigned exclusive hairstyle '{hair.defName}' to {pawn.LabelShort}");
     }
 
     /// <summary>

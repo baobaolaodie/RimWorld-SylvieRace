@@ -54,14 +54,14 @@ public static class SylvieComponentRegistry
             return;
         }
 
-        Log.Message($"[SylvieMod] Registering components for {pawn.LabelShort}, current comp count: {pawn.AllComps.Count}");
+        SylvieDebug.Message($"[SylvieMod] Registering components for {pawn.LabelShort}, current comp count: {pawn.AllComps.Count}");
 
         foreach (var compType in RegisteredComponentTypes)
         {
             RegisterComponentIfMissing(pawn, compType);
         }
 
-        Log.Message($"[SylvieMod] Finished registering components for {pawn.LabelShort}, new comp count: {pawn.AllComps.Count}");
+        SylvieDebug.Message($"[SylvieMod] Finished registering components for {pawn.LabelShort}, new comp count: {pawn.AllComps.Count}");
 
         // 组件可能晚于 render tree 初始化；这里重建一次，确保 CatEar 等
         // CompRenderNodes 进入树中。每只希尔薇只在生成/读档时执行一次，
@@ -98,7 +98,7 @@ public static class SylvieComponentRegistry
     {
         if (HasComponent(pawn, compType))
         {
-            Log.Message($"[SylvieMod] Component {compType.Name} already exists on {pawn.LabelShort}");
+            SylvieDebug.Message($"[SylvieMod] Component {compType.Name} already exists on {pawn.LabelShort}");
             return;
         }
 
@@ -114,7 +114,7 @@ public static class SylvieComponentRegistry
             // 添加到 Pawn 的组件列表
             pawn.AllComps.Add(newComp);
             
-            Log.Message($"[SylvieMod] Successfully registered component {compType.Name} on {pawn.LabelShort}");
+            SylvieDebug.Message($"[SylvieMod] Successfully registered component {compType.Name} on {pawn.LabelShort}");
         }
         catch (Exception ex)
         {
@@ -132,7 +132,7 @@ public static class SylvieComponentRegistry
             // 使用 Name 进行类型匹配，避免序列化后的类型不匹配问题
             if (comp.GetType().Name == compType.Name)
             {
-                Log.Message($"[SylvieMod] Found existing component {compType.Name} on {pawn.LabelShort}");
+                SylvieDebug.Message($"[SylvieMod] Found existing component {compType.Name} on {pawn.LabelShort}");
                 return true;
             }
         }

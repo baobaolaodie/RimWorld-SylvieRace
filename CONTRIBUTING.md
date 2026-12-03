@@ -108,6 +108,17 @@ dotnet build SylvieRace.csproj -c Release -p:RimWorldVersion=1.7
 - 两条都必须通过；1.7-only API 只能放 `Source/1.7/`，不能写进共享代码；
 - 1.6 是既有基线，1.7 支持开发中；1.6 完整回归在 1.7 定稿后执行。
 
+### 开发档日志
+
+玩家 Release 不输出 `[SylvieMod]` / `[SylvieCE]` 开发日志；需要调试时用 Debug：
+
+```bash
+dotnet build SylvieRace.csproj -c Debug
+dotnet build SylvieRace.csproj -c Debug -p:RimWorldVersion=1.7
+```
+
+Debug 输出到 `1.6/AssembliesDev/`、`1.7/AssembliesDev/`，保留开发日志；不要用 Debug 覆盖发布产物。
+
 ---
 
 ## 许可证

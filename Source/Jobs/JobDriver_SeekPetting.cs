@@ -200,7 +200,7 @@ public class JobDriver_SeekPetting : JobDriver
         string relationshipType = stage == 1 ? "intimate" : "normal";
         int moodValue = stage == 1 ? 8 : 6;
         
-        Log.Message($"[SylvieMod] {TargetPawn.LabelShort} has {relationshipType} opinion ({opinion}) of {pawn.LabelShort}, applying {relationshipType} petting thought (+{moodValue})");
+        SylvieDebug.Message($"[SylvieMod] {TargetPawn.LabelShort} has {relationshipType} opinion ({opinion}) of {pawn.LabelShort}, applying {relationshipType} petting thought (+{moodValue})");
     }
 
     #endregion

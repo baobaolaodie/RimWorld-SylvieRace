@@ -17,12 +17,12 @@ public static class HarmonyInit
 
     static HarmonyInit()
     {
-        Log.Message("[SylvieMod] HarmonyInit: Starting patch process...");
+        SylvieDebug.Message("[SylvieMod] HarmonyInit: Starting patch process...");
         
         Harmony harmony = new Harmony(HarmonyId);
         harmony.PatchAll(typeof(HarmonyInit).Assembly);
         
-        Log.Message("[SylvieMod] HarmonyInit: Patch process completed.");
+        SylvieDebug.Message("[SylvieMod] HarmonyInit: Patch process completed.");
         LogPatchedMethods(harmony);
     }
 
@@ -30,7 +30,7 @@ public static class HarmonyInit
     {
         foreach (var method in harmony.GetPatchedMethods())
         {
-            Log.Message($"[SylvieMod] - Patched: {method.DeclaringType?.Name}.{method.Name}");
+            SylvieDebug.Message($"[SylvieMod] - Patched: {method.DeclaringType?.Name}.{method.Name}");
         }
     }
 }
