@@ -56,19 +56,17 @@ public static class SylvieComponentRegistry
 
         Log.Message($"[SylvieMod] Registering components for {pawn.LabelShort}, current comp count: {pawn.AllComps.Count}");
 
-        bool addedAny = false;
         foreach (var compType in RegisteredComponentTypes)
         {
-            if (RegisterComponentIfMissing(pawn, compType))
-                addedAny = true;
+            RegisterComponentIfMissing(pawn, compType);
         }
 
         Log.Message($"[SylvieMod] Finished registering components for {pawn.LabelShort}, new comp count: {pawn.AllComps.Count}");
 
-        // 只有本次真的补了组件才重建 render tree：
-        // 新生成的 Pawn 需要把 CatEar 节点加进树；读档时组件已存在，重建纯属浪费。
-        if (addedAny)
-            pawn.Drawer?.renderer?.renderTree?.SetDirty();
+        // 组件可能晚于 render tree 初始化；这里重建一次，确保 CatEar 等
+        // CompRenderNodes 进入树中。每只希尔薇只在生成/读档时执行一次，
+        // 不在研究/瞄准的渲染路径里做，避免影响 FA。
+        pawn.Drawer?.renderer?.renderTree?.SetDirty();
     }
 
     /// <summary>
@@ -96,12 +94,12 @@ public static class SylvieComponentRegistry
     /// <summary>
     /// 如果指定组件不存在，则为 Pawn 注册该组件。
     /// </summary>
-    private static bool RegisterComponentIfMissing(Pawn pawn, Type compType)
+    private static void RegisterComponentIfMissing(Pawn pawn, Type compType)
     {
         if (HasComponent(pawn, compType))
         {
             Log.Message($"[SylvieMod] Component {compType.Name} already exists on {pawn.LabelShort}");
-            return false;
+            return;
         }
 
         try
@@ -117,12 +115,10 @@ public static class SylvieComponentRegistry
             pawn.AllComps.Add(newComp);
             
             Log.Message($"[SylvieMod] Successfully registered component {compType.Name} on {pawn.LabelShort}");
-            return true;
         }
         catch (Exception ex)
         {
             Log.Error($"[SylvieMod] Failed to register component {compType.Name}: {ex.Message}");
-            return false;
         }
     }
 
