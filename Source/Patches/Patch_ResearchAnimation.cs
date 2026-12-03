@@ -221,6 +221,16 @@ public static class Patch_FacialAnimationControllerComp_CompTick
             LastResearchTick[pawn] = Find.TickManager.TicksGame;
         }
 
+        // Drive cat ear visibility from the tick path instead of relying on
+        // FaceAnimation.GetCurrentFrame being rendered. If the node was never
+        // created (tree built before the comp existed), rebuild once here.
+        if (!wasResearchBefore && isResearchNow)
+        {
+            catEarComp.SetShouldRender(true);
+            if (!catEarComp.HasRenderNode)
+                pawn.Drawer?.renderer?.renderTree?.SetDirty();
+        }
+
         // Handle transition from research to non-research
         if (wasResearchBefore && !isResearchNow)
         {

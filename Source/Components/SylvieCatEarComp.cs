@@ -48,6 +48,12 @@ public class SylvieCatEarComp : ThingComp
     /// </summary>
     private bool shouldRender = false;
 
+    /// <summary>
+    /// Last render node created for the current render tree.
+    /// Runtime-only cache; used to decide whether a tree rebuild is actually needed.
+    /// </summary>
+    private SylvieCatEarRenderNode? lastCreatedNode;
+
     #endregion
 
     #region Properties
@@ -66,6 +72,11 @@ public class SylvieCatEarComp : ThingComp
     /// Gets whether the cat ears should be rendered.
     /// </summary>
     public bool ShouldRender => shouldRender;
+
+    /// <summary>
+    /// Gets whether this comp has already produced a render node.
+    /// </summary>
+    public bool HasRenderNode => lastCreatedNode != null;
 
     #endregion
 
@@ -119,6 +130,7 @@ public class SylvieCatEarComp : ThingComp
         };
 
         var node = new SylvieCatEarRenderNode(Pawn, props, Pawn.Drawer.renderer.renderTree, this);
+        lastCreatedNode = node;
 
         return new List<PawnRenderNode> { node };
     }
