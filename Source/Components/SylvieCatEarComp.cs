@@ -86,14 +86,7 @@ public class SylvieCatEarComp : ThingComp
     /// <param name="render">True to render, false to hide</param>
     public void SetShouldRender(bool render)
     {
-        if (shouldRender == render)
-            return;
-
         shouldRender = render;
-
-        // 组件可能在 render tree 初始化之后才注册；状态切换时强制重建，
-        // 确保 CatEar 节点已经进入树中（否则要等换装/打开面板刷新才出现）。
-        Pawn.Drawer?.renderer?.renderTree?.SetDirty();
     }
 
     /// <summary>
