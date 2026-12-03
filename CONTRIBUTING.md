@@ -92,16 +92,21 @@ git push origin v1.0.5
 - **日志输出**：英文（`Log.Message` 等不支持 UTF-8）
 - **XML Def 文本**：英文，翻译通过 `Languages/ChineseSimplified/` 注入
 - **构建产物**：不要提交 `Source/obj/`、`Source/bin/`（已被 `.gitignore` 排除）
-- **必须保留**：`1.6/Assemblies/SylvieRace.dll` 与 `.pdb` 是创意工坊发布产物，**必须提交**
+- **必须保留**：`1.6/Assemblies/` 与 `1.7/Assemblies/` 下的 `SylvieRace.dll` / `.pdb` 是发布产物，**必须提交**
 
 ## 编译
 
+SylvieRace 是双版本共享源码：共享代码在 `Source/` 根目录，版本特有代码在 `Source/1.6/`、`Source/1.7/`。
+
 ```bash
 cd Source
-dotnet build --configuration Release
+dotnet build SylvieRace.csproj -c Release
+dotnet build SylvieRace.csproj -c Release -p:RimWorldVersion=1.7
 ```
 
-产物输出到 `1.6/Assemblies/`。
+- 1.6 输出到 `1.6/Assemblies/`，1.7 输出到 `1.7/Assemblies/`；
+- 两条都必须通过；1.7-only API 只能放 `Source/1.7/`，不能写进共享代码；
+- 1.6 是既有基线，1.7 支持开发中；1.6 完整回归在 1.7 定稿后执行。
 
 ---
 

@@ -12,6 +12,18 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 版本特有代码只编当前版本；共享代码仍在 Source 根目录。 -->
+    <Compile Remove="1.6/**/*.cs;1.7/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RimWorldVersion)' != '1.7'">
+    <Compile Include="1.6/**/*.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(RimWorldVersion)' == '1.7'">
+    <Compile Include="1.7/**/*.cs" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(RimWorldVersion)' != '1.7'">
     <Reference Include="Assembly-CSharp">
       <HintPath>..\..\GameDll\Assembly-CSharp.dll</HintPath>

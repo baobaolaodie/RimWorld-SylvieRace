@@ -3,8 +3,10 @@
 本文档面向 Mod 开发者，介绍 SylvieRace 项目结构和技术实现细节。
 
 **版本**: v1.0.6-pre  
-**游戏版本**: RimWorld 1.6  
-**最后更新**: 2026-09-28
+**游戏版本**: RimWorld 1.6 / 1.7（1.7 支持开发中）
+**最后更新**: 2026-12-04
+
+> 多版本说明：`Source/` 根目录是共享代码；`Source/1.6/`、`Source/1.7/` 只放版本特有代码。1.6 是既有基线；1.7 的无 CE 加载、猫耳、瞄准/冷却 FA、翻译已验证，1.7 CE 与 1.6 全量回归待做。文中标注“1.6”的底层细节仅按 1.6 验证，1.7 差异放版本目录。
 
 ---
 
@@ -14,6 +16,7 @@
   - [目录](#目录)
   - [项目概述](#项目概述)
     - [技术栈](#技术栈)
+    - [多版本构建（B2）](#多版本构建b2)
   - [目录结构](#目录结构)
   - [核心架构](#核心架构)
     - [架构图](#架构图)
@@ -72,10 +75,18 @@ SylvieRace 是一个基于 HAR (Human Alien Race) 框架的 RimWorld 种族 Mod�
 
 ### 技术栈
 
-- **框架**: RimWorld 1.6 + HAR
+- **框架**: RimWorld 1.6/1.7 + HAR
 - **语言**: C# (.NET Framework 4.7.2/4.8)
 - **补丁**: Harmony 2.x
 - **可选依赖**: Facial Animation
+
+### 多版本构建（B2）
+
+- **共享代码**：`Source/` 根目录下的 `Core/`、`Components/`、`Patches/` 等，两版共同编译；
+- **版本特有代码**：`Source/1.6/`、`Source/1.7/`，csproj 只编译当前版本目录；
+- **边界规则**：1.7-only API 只能写在 `Source/1.7/`，1.6-only 写在 `Source/1.6/`；共享代码不得直接引用；
+- **构建校验**：在 `Source/` 下执行 `dotnet build SylvieRace.csproj -c Release`（1.6）与 `dotnet build SylvieRace.csproj -c Release -p:RimWorldVersion=1.7`（1.7），两条都必须通过；
+- **输出**：`1.6/Assemblies/`、`1.7/Assemblies/`。
 
 ---
 
@@ -84,6 +95,8 @@ SylvieRace 是一个基于 HAR (Human Alien Race) 框架的 RimWorld 种族 Mod�
 ```
 SylvieRace/
 ├── Source/
+│   ├── 1.6/                     # 1.6 版本特有代码（当前为空，见 README）
+│   ├── 1.7/                     # 1.7 版本特有代码（当前为空，见 README）
 │   ├── Animation/               # 动画系统 (2个文件)
 │   │   ├── SylvieAnimationRegistry.cs    # 动画注册管理器
 │   │   └── SylvieAnimationHelper.cs      # 动画辅助工具
@@ -748,7 +761,7 @@ Yayo's Animation 在研究动画中添加了让 Pawn 左右摇晃的效果。原
 
 **解决方案**:
 
-1. **渲染树结构**: RimWorld 1.6 使用 `PawnRenderTree` 管理所有渲染节点
+1. **渲染树结构**: RimWorld 1.6/1.7 使用 `PawnRenderTree` 管理所有渲染节点
 2. **父子关系**: 猫耳节点设置为 Head 节点的子节点（`parentTagDef = PawnRenderNodeTagDefOf.Head`）
 3. **变换继承**: 子节点自动继承父节点的变换矩阵（位置、旋转、缩放）
 4. **动画同步**: Yayo's Animation 在 `ParallelGetPreRenderResults` 阶段修改 Head 节点的位置，猫耳节点自动跟随
