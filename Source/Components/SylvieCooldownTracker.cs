@@ -171,6 +171,30 @@ public class SylvieCooldownTracker : ThingComp
     public bool IsInCeReload => SylvieCeCompat.IsCeReloadDriver(Pawn.jobs?.curDriver);
 
     /// <summary>
+    /// CE reload 汗水循环帧（30 ticks/帧，1..3），仅 CE reload 使用。
+    /// </summary>
+    public int GetCeReloadSweatFrame()
+    {
+        JobDriver? driver = Pawn.jobs?.curDriver;
+        if (!SylvieCeCompat.IsCeReloadDriver(driver))
+            return 1;
+
+        Toil? toil = SylvieCeCompat.GetCurrentToil(driver!);
+        if (toil == null)
+            return 1;
+
+        int total = toil.defaultDuration;
+        if (total <= 0)
+            return 1;
+
+        int ticksLeft = SylvieAnimationHelper.GetPrivateFieldValue<int>(driver!, "ticksLeftThisToil");
+        int elapsed = total - ticksLeft;
+        if (elapsed < 0) elapsed = 0;
+
+        return 1 + (elapsed / 30) % 3;
+    }
+
+    /// <summary>
     /// CE 装填进度（0-1），来自当前 reload toil 的 defaultDuration / ticksLeftThisToil。
     /// </summary>
     public float CeReloadProgress

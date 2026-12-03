@@ -22,7 +22,9 @@ public static class HarmonyInit
         Harmony harmony = new Harmony(HarmonyId);
         harmony.PatchAll(typeof(HarmonyInit).Assembly);
         
-        SylvieDebug.Message("[SylvieMod] HarmonyInit: Patch process completed.");
+        bool ceActive = ModsConfig.IsActive(SylvieCeCompat.CePackageId);
+        var asmVersion = typeof(HarmonyInit).Assembly.GetName().Version;
+        SylvieLog.Info($"[SylvieMod] Harmony initialization completed; assembly={asmVersion}; Combat Extended={(ceActive ? "active" : "inactive")}");
         LogPatchedMethods(harmony);
     }
 

@@ -110,7 +110,7 @@ dotnet build SylvieRace.csproj -c Release -p:RimWorldVersion=1.7
 
 ### 开发档日志
 
-玩家 Release 不输出 `[SylvieMod]` / `[SylvieCE]` 开发日志；需要调试时用 Debug：
+玩家 Release 保留 Warning/Error + `SylvieLog.Info`（启动/CE 模式、存档迁移），不输出逐 Pawn/逐 tick 开发日志；需要完整调试时用 Debug：
 
 ```bash
 dotnet build SylvieRace.csproj -c Debug

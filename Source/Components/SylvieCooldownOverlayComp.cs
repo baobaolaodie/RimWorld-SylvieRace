@@ -160,7 +160,8 @@ public class SylvieCooldownOverlayComp : ThingComp
         Vector3 drawPosition,
         Vector3 drawScale)
     {
-        RenderSweat(tracker, rotation, drawPosition, drawScale, tracker.CeReloadProgress);
+        // CE reload 的汗水按 30 ticks/帧循环，而不是整段只走一次。
+        RenderSweatFrame(tracker.GetCeReloadSweatFrame(), rotation, drawPosition, drawScale);
         RenderMagazine(rotation, drawPosition, drawScale);
 
         float progress = tracker.CeReloadProgress;
@@ -222,7 +223,17 @@ public class SylvieCooldownOverlayComp : ThingComp
         if (rotation == Rot4.North)
             return;
 
-        int sweatFrame = tracker.GetSweatFrame(progress);
+        RenderSweatFrame(tracker.GetSweatFrame(progress), rotation, drawPosition, drawScale);
+    }
+
+    /// <summary>
+    /// Renders a specific sweat frame (CE reload uses a looping 30-tick frame).
+    /// </summary>
+    private void RenderSweatFrame(int sweatFrame, Rot4 rotation, Vector3 drawPosition, Vector3 drawScale)
+    {
+        if (rotation == Rot4.North)
+            return;
+
         if (sweatFrame < 1 || sweatFrame > 3)
             return;
 

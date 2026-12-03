@@ -132,7 +132,7 @@ public class SylvieGameComponent : GameComponent
     /// </summary>
     private void PerformDataMigration()
     {
-        SylvieDebug.Message($"[SylvieMod] Migrating save data from v{saveDataVersion} to v{CURRENT_SAVE_VERSION}");
+        SylvieLog.Info($"[SylvieMod] Migrating save data from v{saveDataVersion} to v{CURRENT_SAVE_VERSION}");
         // 当前版本无需特殊迁移逻辑，未来版本可在此添加
     }
 

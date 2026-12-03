@@ -6,7 +6,7 @@
 **游戏版本**: RimWorld 1.6 / 1.7（1.7 支持开发中）
 **最后更新**: 2026-12-04
 
-> 多版本说明：`Source/` 根目录是共享代码；`Source/1.6/`、`Source/1.7/` 只放版本特有代码。1.6 是既有基线；1.7+CE 的基础适配/动画节奏已验证，1.7 无 CE 最新 DLL 与 1.6 全量回归待做。文中标注“1.6”的底层细节仅按 1.6 验证，1.7 差异放版本目录。
+> 多版本说明：`Source/` 根目录是共享代码；`Source/1.6/`、`Source/1.7/` 只放版本特有代码。1.6 是既有基线；1.7+CE 与 1.7 无 CE 的射击/基础动画已通过；完整功能/存读与 1.6 全量回归待做。文中标注“1.6”的底层细节仅按 1.6 验证，1.7 差异放版本目录。
 
 ---
 
@@ -87,7 +87,9 @@ SylvieRace 是一个基于 HAR (Human Alien Race) 框架的 RimWorld 种族 Mod�
 - **边界规则**：1.7-only API 只能写在 `Source/1.7/`，1.6-only 写在 `Source/1.6/`；共享代码不得直接引用；
 - **构建校验**：在 `Source/` 下执行 `dotnet build SylvieRace.csproj -c Release`（1.6）与 `dotnet build SylvieRace.csproj -c Release -p:RimWorldVersion=1.7`（1.7），两条都必须通过；
 - **输出**：Release 到 `1.6/Assemblies/`、`1.7/Assemblies/`；Debug 到 `1.6/AssembliesDev/`、`1.7/AssembliesDev/`；
-- **日志分离**：Release 通过 `SylvieDebug` 的 `[Conditional("DEBUG")]` 移除所有 `Log.Message`，玩家日志只保留 Warning/Error；Debug 构建保留 `[SylvieMod]` / `[SylvieCE]` 开发日志。
+- **Debug 构建**：`dotnet build SylvieRace.csproj -c Debug`（1.6）与 `dotnet build SylvieRace.csproj -c Debug -p:RimWorldVersion=1.7`（1.7）；
+- **日志分级**：Release 保留 Warning/Error + `SylvieLog.Info`（启动/CE 模式、存档迁移）；不输出逐 Pawn/逐 tick。Debug 通过 `SylvieDebug` 保留全量开发日志。
+- **开发/发布**：开发测试使用 Debug（`AssembliesDev` 复制到游戏）；Release 只在最终验证后部署。
 
 ---
 
@@ -110,12 +112,17 @@ SylvieRace/
 │   │   ├── SylvieCatEarNodeWorker.cs     # 猫耳渲染工作器（处理偏移和开关）
 │   │   ├── SylvieGameComponent.cs        # 状态管理与事件触发
 │   │   └── SylvieSeekPettingTracker.cs   # 抚摸冷却跟踪
-│   ├── Core/                    # 核心基础设施 (5个文件)
+│   ├── CE/                      # CE 适配 (2个文件)
+│   │   ├── SylvieCeCompat.cs    # CE 包/Verb/JobDriver 探测
+│   │   └── SylvieCeLog.cs       # CE 开发日志（仅 Debug）
+│   ├── Core/                    # 核心基础设施 (7个文件)
 │   │   ├── HarmonyInit.cs       # Harmony 初始化
 │   │   ├── SylvieDefNames.cs    # Def 名称常量中心
 │   │   ├── SylvieConstants.cs   # 全局常量定义
 │   │   ├── SylvieComponentRegistry.cs    # 组件注册中心
-│   │   └── SylvieStaticDataManager.cs    # 静态数据清理管理器
+│   │   ├── SylvieStaticDataManager.cs    # 静态数据清理管理器
+│   │   ├── SylvieDebug.cs       # Debug 构建开发日志入口
+│   │   └── SylvieLog.cs         # Release 低频 Info 入口
 │   ├── Jobs/                    # 工作系统 (2个文件)
 │   │   ├── JobGiver_SeekPetting.cs       # 寻求抚摸 AI 决策
 │   │   └── JobDriver_SeekPetting.cs      # 抚摸交互执行
@@ -143,7 +150,7 @@ SylvieRace/
 │   ├── PawnKinds/               # PawnKind 定义
 │   ├── Apparel/                 # 服装定义 (22件)
 │   ├── FacialAnimation/         # 动态表情定义
-│   │   ├── Animations/          # 动画定义
+│   │   ├── Animations/          # 动画定义（含 ReloadAnimation.xml / 装填表情）
 │   │   ├── Types/               # 类型定义
 │   │   └── Shapes/              # 形状扩展
 │   └── ...
@@ -224,6 +231,10 @@ SylvieRace/
 | `SylvieConstants` | [Core/SylvieConstants.cs](Core/SylvieConstants.cs) | 全局常量（动画、时间、渲染层级、数值） |
 | `SylvieComponentRegistry` | [Core/SylvieComponentRegistry.cs](Core/SylvieComponentRegistry.cs) | 集中管理所有 ThingComp 组件注册，提供统一注册 API |
 | `SylvieStaticDataManager` | [Core/SylvieStaticDataManager.cs](Core/SylvieStaticDataManager.cs) | 静态数据清理管理器，防止内存泄漏和场景间数据污染 |
+| `SylvieLog` | [Core/SylvieLog.cs](Core/SylvieLog.cs) | Release 低频 Info：启动/CE 模式、存档迁移 |
+| `SylvieDebug` | [Core/SylvieDebug.cs](Core/SylvieDebug.cs) | Debug 构建开发日志入口，Release 由 `[Conditional("DEBUG")]` 移除 |
+| `SylvieCeCompat` | [CE/SylvieCeCompat.cs](CE/SylvieCeCompat.cs) | CE 包/Verb/JobDriver 运行时探测，避免硬引用 CE 程序集 |
+| `SylvieCeLog` | [CE/SylvieCeLog.cs](CE/SylvieCeLog.cs) | CE 诊断日志（仅 Debug，带去重） |
 | `SylvieAnimationRegistry` | [Animation/SylvieAnimationRegistry.cs](Animation/SylvieAnimationRegistry.cs) | 统一管理 FaceAnimation 到 Pawn 的映射关系 |
 | `SylvieAnimationHelper` | [Animation/SylvieAnimationHelper.cs](Animation/SylvieAnimationHelper.cs) | 提供动画帧计算、反射访问等通用功能 |
 | `SylvieAimingTracker` | [Components/SylvieAimingTracker.cs](Components/SylvieAimingTracker.cs) | 追踪 Sylvie Pawn 的瞄准状态，与面部动画同步 |
@@ -730,7 +741,7 @@ CE 激活且当前 Verb 来自 `CombatExtended` 时，动画时钟走 CE 运行�
 
 - **瞄准**：使用 `Verb.WarmupTime`（CE 的实际 warmup，含武器/弹道倍率）；
 - **冷却**：按 `Stance_Cooldown` 进度循环播放 3 帧瞄准动画；冷却期间只保留汗水，不再画弹匣/子弹；
-- **装填**：检测 CE `JobDriver_Reload`，按 wait toil 的 `defaultDuration/ticksLeftThisToil` 驱动弹匣/子弹 overlay；脸部使用 `Sylvie_ReloadAnimation`（confused + m_shape），并复用汗水；
+- **装填**：检测 CE `JobDriver_Reload`，按 wait toil 的 `defaultDuration/ticksLeftThisToil` 驱动弹匣/子弹 overlay；脸部使用 `Sylvie_ReloadAnimation`（confused + m_shape）；汗水按 **30 ticks/帧** 循环 3 帧（仅 CE reload）；
 - **非 CE/非 CE 远程动作**：原版瞄准、冷却、overlay 路径不变。
 
 CE 1.7 当前为开发分支（Combat Extended 17.0）；1.6 CE 与 1.7 无 CE 最新 DLL 仍需回归。
