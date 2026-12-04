@@ -3,8 +3,10 @@
 本文档面向 Mod 开发者，介绍 SylvieRace 项目结构和技术实现细节。
 
 **版本**: v1.0.6-pre  
-**游戏版本**: RimWorld 1.6  
-**最后更新**: 2026-09-28
+**游戏版本**: RimWorld 1.6 / 1.7（1.7 支持开发中）
+**最后更新**: 2026-12-04
+
+> 多版本说明：`Source/` 根目录是共享代码；`Source/1.6/`、`Source/1.7/` 只放版本特有代码。1.6 是既有基线；1.7+CE/无 CE 与 1.6 CE/无 CE 全部功能测试通过（Debug 档），1.6/1.7 Release 冒烟均通过。文中标注“1.6”的底层细节仅按 1.6 验证，1.7 差异放版本目录。
 
 ---
 
@@ -14,6 +16,7 @@
   - [目录](#目录)
   - [项目概述](#项目概述)
     - [技术栈](#技术栈)
+    - [多版本构建](#多版本构建)
   - [目录结构](#目录结构)
   - [核心架构](#核心架构)
     - [架构图](#架构图)
@@ -72,10 +75,21 @@ SylvieRace 是一个基于 HAR (Human Alien Race) 框架的 RimWorld 种族 Mod�
 
 ### 技术栈
 
-- **框架**: RimWorld 1.6 + HAR
+- **框架**: RimWorld 1.6/1.7 + HAR
 - **语言**: C# (.NET Framework 4.7.2/4.8)
-- **补丁**: Harmony 2.x
+- **补丁**: Harmony 2.x（1.6）/ 3.x（1.7）
 - **可选依赖**: Facial Animation
+
+### 多版本构建
+
+- **共享代码**：`Source/` 根目录下的 `Core/`、`Components/`、`Patches/` 等，两版共同编译；
+- **版本特有代码**：`Source/1.6/`、`Source/1.7/`，csproj 只编译当前版本目录；
+- **边界规则**：1.7-only API 只能写在 `Source/1.7/`，1.6-only 写在 `Source/1.6/`；共享代码不得直接引用；
+- **构建校验**：在 `Source/` 下执行 `dotnet build SylvieRace.csproj -c Release`（1.6）与 `dotnet build SylvieRace.csproj -c Release -p:RimWorldVersion=1.7`（1.7），两条都必须通过；
+- **输出**：Release 到 `1.6/Assemblies/`、`1.7/Assemblies/`；Debug 到 `1.6/AssembliesDev/`、`1.7/AssembliesDev/`；
+- **Debug 构建**：`dotnet build SylvieRace.csproj -c Debug`（1.6）与 `dotnet build SylvieRace.csproj -c Debug -p:RimWorldVersion=1.7`（1.7）；
+- **日志分级**：Release 保留 Warning/Error + `SylvieLog.Info`（启动/CE 模式、存档迁移）；不输出逐 Pawn/逐 tick。Debug 通过 `SylvieDebug` 保留全量开发日志。
+- **开发/发布**：开发测试使用 Debug（`AssembliesDev` 复制到游戏）；Release 只在最终验证后部署。
 
 ---
 
@@ -84,6 +98,8 @@ SylvieRace 是一个基于 HAR (Human Alien Race) 框架的 RimWorld 种族 Mod�
 ```
 SylvieRace/
 ├── Source/
+│   ├── 1.6/                     # 1.6 版本特有代码（当前为空，见 README）
+│   ├── 1.7/                     # 1.7 版本特有代码（当前为空，见 README）
 │   ├── Animation/               # 动画系统 (2个文件)
 │   │   ├── SylvieAnimationRegistry.cs    # 动画注册管理器
 │   │   └── SylvieAnimationHelper.cs      # 动画辅助工具
@@ -96,12 +112,16 @@ SylvieRace/
 │   │   ├── SylvieCatEarNodeWorker.cs     # 猫耳渲染工作器（处理偏移和开关）
 │   │   ├── SylvieGameComponent.cs        # 状态管理与事件触发
 │   │   └── SylvieSeekPettingTracker.cs   # 抚摸冷却跟踪
-│   ├── Core/                    # 核心基础设施 (5个文件)
+│   ├── CE/                      # CE 适配 (1个文件)
+│   │   └── SylvieCeCompat.cs    # CE 包/Verb/JobDriver 探测
+│   ├── Core/                    # 核心基础设施 (7个文件)
 │   │   ├── HarmonyInit.cs       # Harmony 初始化
 │   │   ├── SylvieDefNames.cs    # Def 名称常量中心
 │   │   ├── SylvieConstants.cs   # 全局常量定义
 │   │   ├── SylvieComponentRegistry.cs    # 组件注册中心
-│   │   └── SylvieStaticDataManager.cs    # 静态数据清理管理器
+│   │   ├── SylvieStaticDataManager.cs    # 静态数据清理管理器
+│   │   ├── SylvieDebug.cs       # Debug 构建开发日志入口
+│   │   └── SylvieLog.cs         # Release 低频 Info 入口
 │   ├── Jobs/                    # 工作系统 (2个文件)
 │   │   ├── JobGiver_SeekPetting.cs       # 寻求抚摸 AI 决策
 │   │   └── JobDriver_SeekPetting.cs      # 抚摸交互执行
@@ -129,7 +149,7 @@ SylvieRace/
 │   ├── PawnKinds/               # PawnKind 定义
 │   ├── Apparel/                 # 服装定义 (22件)
 │   ├── FacialAnimation/         # 动态表情定义
-│   │   ├── Animations/          # 动画定义
+│   │   ├── Animations/          # 动画定义（含 ReloadAnimation.xml / 装填表情）
 │   │   ├── Types/               # 类型定义
 │   │   └── Shapes/              # 形状扩展
 │   └── ...
@@ -210,6 +230,9 @@ SylvieRace/
 | `SylvieConstants` | [Core/SylvieConstants.cs](Core/SylvieConstants.cs) | 全局常量（动画、时间、渲染层级、数值） |
 | `SylvieComponentRegistry` | [Core/SylvieComponentRegistry.cs](Core/SylvieComponentRegistry.cs) | 集中管理所有 ThingComp 组件注册，提供统一注册 API |
 | `SylvieStaticDataManager` | [Core/SylvieStaticDataManager.cs](Core/SylvieStaticDataManager.cs) | 静态数据清理管理器，防止内存泄漏和场景间数据污染 |
+| `SylvieLog` | [Core/SylvieLog.cs](Core/SylvieLog.cs) | Release 低频 Info：启动/CE 模式、存档迁移 |
+| `SylvieDebug` | [Core/SylvieDebug.cs](Core/SylvieDebug.cs) | Debug 构建开发日志入口，Release 由 `[Conditional("DEBUG")]` 移除 |
+| `SylvieCeCompat` | [CE/SylvieCeCompat.cs](CE/SylvieCeCompat.cs) | CE 包/Verb/JobDriver 运行时探测，避免硬引用 CE 程序集 |
 | `SylvieAnimationRegistry` | [Animation/SylvieAnimationRegistry.cs](Animation/SylvieAnimationRegistry.cs) | 统一管理 FaceAnimation 到 Pawn 的映射关系 |
 | `SylvieAnimationHelper` | [Animation/SylvieAnimationHelper.cs](Animation/SylvieAnimationHelper.cs) | 提供动画帧计算、反射访问等通用功能 |
 | `SylvieAimingTracker` | [Components/SylvieAimingTracker.cs](Components/SylvieAimingTracker.cs) | 追踪 Sylvie Pawn 的瞄准状态，与面部动画同步 |
@@ -710,6 +733,19 @@ public (int insertFrame, int bulletCount) GetBulletAnimationState()
 }
 ```
 
+#### CE 适配（1.7）
+
+CE 激活且当前 Verb 来自 `CombatExtended` 时，动画时钟走 CE 运行时：
+
+- **瞄准**：使用 `Verb.WarmupTime`（CE 的实际 warmup，含武器/弹道倍率）；
+- **冷却**：按 `Stance_Cooldown` 进度循环播放 3 帧瞄准动画；冷却期间只保留汗水，不再画弹匣/子弹；
+- **装填**：检测 CE `JobDriver_Reload`，按 wait toil 的 `defaultDuration/ticksLeftThisToil` 驱动弹匣/子弹 overlay；脸部使用 `Sylvie_ReloadAnimation`（confused + m_shape）；汗水按 **30 ticks/帧** 循环 3 帧（仅 CE reload）；
+- **非 CE/非 CE 远程动作**：原版瞄准、冷却、overlay 路径不变。
+
+CE 包名同时支持 GitHub 版 `CETeam.CombatExtended` 与 Steam 版 `CETeam.CombatExtended_Steam`。
+
+**CE 版本补丁保留策略**：`1.6/Patches/CE/Apparel_Sylvie.xml` 与 `1.7/Patches/CE/Apparel_Sylvie.xml` 各自保留，不合并到共享 `Patches/CE`。当前两份操作完全相同（只差同步注释），因为该补丁只改 vanilla `statBases`，不使用 CE 的 `PartialArmorExt`、`isSoftArmor`、`softStuffs` 等版本差异字段；版本目录是未来 CE 1.6/1.7 真正分化时的落点。修改时必须同步另一份；CE 字段分化后再按版本分别改并注明。
+
 #### 猫耳渲染系统
 
 基于 PawnRenderNode 机制，实现与 Yayo's Animation 等动画 Mod 的完美同步。
@@ -748,7 +784,7 @@ Yayo's Animation 在研究动画中添加了让 Pawn 左右摇晃的效果。原
 
 **解决方案**:
 
-1. **渲染树结构**: RimWorld 1.6 使用 `PawnRenderTree` 管理所有渲染节点
+1. **渲染树结构**: RimWorld 1.6/1.7 使用 `PawnRenderTree` 管理所有渲染节点
 2. **父子关系**: 猫耳节点设置为 Head 节点的子节点（`parentTagDef = PawnRenderNodeTagDefOf.Head`）
 3. **变换继承**: 子节点自动继承父节点的变换矩阵（位置、旋转、缩放）
 4. **动画同步**: Yayo's Animation 在 `ParallelGetPreRenderResults` 阶段修改 Head 节点的位置，猫耳节点自动跟随

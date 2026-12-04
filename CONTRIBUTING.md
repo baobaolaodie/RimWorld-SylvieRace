@@ -92,16 +92,38 @@ git push origin v1.0.5
 - **日志输出**：英文（`Log.Message` 等不支持 UTF-8）
 - **XML Def 文本**：英文，翻译通过 `Languages/ChineseSimplified/` 注入
 - **构建产物**：不要提交 `Source/obj/`、`Source/bin/`（已被 `.gitignore` 排除）
-- **必须保留**：`1.6/Assemblies/SylvieRace.dll` 与 `.pdb` 是创意工坊发布产物，**必须提交**
+- **必须保留**：`1.6/Assemblies/` 与 `1.7/Assemblies/` 下的 `SylvieRace.dll` / `.pdb` 是发布产物，**必须提交**
 
 ## 编译
 
+SylvieRace 是双版本共享源码：共享代码在 `Source/` 根目录，版本特有代码在 `Source/1.6/`、`Source/1.7/`。
+
 ```bash
 cd Source
-dotnet build --configuration Release
+dotnet build SylvieRace.csproj -c Release
+dotnet build SylvieRace.csproj -c Release -p:RimWorldVersion=1.7
 ```
 
-产物输出到 `1.6/Assemblies/`。
+- 1.6 输出到 `1.6/Assemblies/`，1.7 输出到 `1.7/Assemblies/`；
+- 两条都必须通过；1.7-only API 只能放 `Source/1.7/`，不能写进共享代码；
+- 1.6 是既有基线，1.7 支持开发中；1.6 完整回归在 1.7 定稿后执行。
+
+### 开发档日志
+
+玩家 Release 保留 Warning/Error + `SylvieLog.Info`（启动/CE 模式、存档迁移），不输出逐 Pawn/逐 tick 开发日志；需要完整调试时用 Debug：
+
+```bash
+dotnet build SylvieRace.csproj -c Debug
+dotnet build SylvieRace.csproj -c Debug -p:RimWorldVersion=1.7
+```
+
+Debug 输出到 `1.6/AssembliesDev/`、`1.7/AssembliesDev/`，保留开发日志；不要用 Debug 覆盖发布产物。
+
+### CE 版本补丁
+
+- `1.6/Patches/CE/Apparel_Sylvie.xml` 与 `1.7/Patches/CE/Apparel_Sylvie.xml` 各自保留，不合并到根 `Patches/CE`；
+- 当前两份操作相同（只差同步注释），只改 vanilla `statBases`，不依赖 CE-only 字段；
+- 修改一份必须同步另一份；CE 1.6/1.7 字段真正分化后再按版本拆开并注明。
 
 ---
 

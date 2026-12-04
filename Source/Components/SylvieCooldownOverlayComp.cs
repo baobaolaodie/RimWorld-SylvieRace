@@ -119,19 +119,53 @@ public class SylvieCooldownOverlayComp : ThingComp
             return;
         }
         
-        if (!tracker.IsInRangedCooldown)
-            return;
-
         // Get render parameters
         Rot4 rotation = Pawn.Rotation;
         Vector3 drawPosition = CalculateDrawPosition(rotation);
         Vector3 drawScale = CalculateDrawScale();
 
-        // Render components
-        RenderSweat(tracker, rotation, drawPosition, drawScale);
+        // CE 装填：按 reload job 的实际进度画弹匣/子弹。
+        // 原版/非 CE 不进入这个分支。
+        if (tracker.IsInCeReload)
+        {
+            RenderReloadOverlay(tracker, rotation, drawPosition, drawScale);
+            return;
+        }
+
+        if (!tracker.IsInRangedCooldown)
+            return;
+
+        // 汗水在 CE/非 CE 冷却都保留。
+        RenderSweat(tracker, rotation, drawPosition, drawScale, tracker.CooldownProgress);
+
+        // CE 的弹匣/子弹动画只在 reload job 播放；冷却时不再重复一次“装填”。
+        if (tracker.IsCeRangedCooldown)
+            return;
+
+        // 原版/非 CE 冷却保持既有 overlay。
         RenderMagazine(rotation, drawPosition, drawScale);
         
         var (insertFrame, bulletCount) = tracker.GetBulletAnimationState();
+        RenderBulletInsert(insertFrame, rotation, drawPosition, drawScale);
+        RenderBulletCount(bulletCount, rotation, drawPosition, drawScale);
+    }
+
+    /// <summary>
+    /// 按 CE reload 的实际进度绘制装填 overlay。
+    /// </summary>
+    private void RenderReloadOverlay(
+        SylvieCooldownTracker tracker,
+        Rot4 rotation,
+        Vector3 drawPosition,
+        Vector3 drawScale)
+    {
+        tracker.GetCeReloadState(out float progress, out int sweatFrame);
+
+        // CE reload 的汗水按 30 ticks/帧循环，而不是整段只走一次。
+        RenderSweatFrame(sweatFrame, rotation, drawPosition, drawScale);
+        RenderMagazine(rotation, drawPosition, drawScale);
+
+        var (insertFrame, bulletCount) = tracker.GetBulletAnimationState(progress, 5);
         RenderBulletInsert(insertFrame, rotation, drawPosition, drawScale);
         RenderBulletCount(bulletCount, rotation, drawPosition, drawScale);
     }
@@ -173,15 +207,21 @@ public class SylvieCooldownOverlayComp : ThingComp
     #region Component Rendering
 
     /// <summary>
-    /// Renders the sweat overlay based on cooldown progress.
+    /// 按冷却进度绘制汗水。
     /// </summary>
-    private void RenderSweat(SylvieCooldownTracker tracker, Rot4 rotation, Vector3 drawPosition, Vector3 drawScale)
+    private void RenderSweat(SylvieCooldownTracker tracker, Rot4 rotation, Vector3 drawPosition, Vector3 drawScale, float progress)
     {
-        // Skip sweat for north rotation (no north texture)
+        RenderSweatFrame(tracker.GetSweatFrame(progress), rotation, drawPosition, drawScale);
+    }
+
+    /// <summary>
+    /// 绘制指定汗水帧；CE reload 使用 30-tick 循环帧。
+    /// </summary>
+    private void RenderSweatFrame(int sweatFrame, Rot4 rotation, Vector3 drawPosition, Vector3 drawScale)
+    {
         if (rotation == Rot4.North)
             return;
 
-        int sweatFrame = tracker.GetSweatFrame();
         if (sweatFrame < 1 || sweatFrame > 3)
             return;
 

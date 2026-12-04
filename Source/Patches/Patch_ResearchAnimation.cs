@@ -221,6 +221,15 @@ public static class Patch_FacialAnimationControllerComp_CompTick
             LastResearchTick[pawn] = Find.TickManager.TicksGame;
         }
 
+        // 用 tick 路径驱动猫耳可见性，不依赖 FaceAnimation.GetCurrentFrame 被渲染。
+        // 如果节点在 comp 存在前就构建了，这里补建一次。
+        if (!wasResearchBefore && isResearchNow)
+        {
+            catEarComp.SetShouldRender(true);
+            if (!catEarComp.HasRenderNode)
+                pawn.Drawer?.renderer?.renderTree?.SetDirty();
+        }
+
         // Handle transition from research to non-research
         if (wasResearchBefore && !isResearchNow)
         {

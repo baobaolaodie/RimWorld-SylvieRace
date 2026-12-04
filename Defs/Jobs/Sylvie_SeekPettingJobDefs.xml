@@ -3,7 +3,7 @@
   <JobDef>
     <defName>Sylvie_SeekPetting</defName>
     <driverClass>SylvieMod.JobDriver_SeekPetting</driverClass>
-    <reportString>Sylvie_SeekPetting_JobReport</reportString>
+    <reportString>seeking petting from TargetA</reportString>
     <casualInterruptible>true</casualInterruptible>
   </JobDef>
 </Defs>

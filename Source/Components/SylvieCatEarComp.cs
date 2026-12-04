@@ -48,6 +48,11 @@ public class SylvieCatEarComp : ThingComp
     /// </summary>
     private bool shouldRender = false;
 
+    /// <summary>
+    /// 当前渲染树最后创建的节点；仅运行时缓存，用于判断是否需要重建。
+    /// </summary>
+    private SylvieCatEarRenderNode? lastCreatedNode;
+
     #endregion
 
     #region Properties
@@ -66,6 +71,11 @@ public class SylvieCatEarComp : ThingComp
     /// Gets whether the cat ears should be rendered.
     /// </summary>
     public bool ShouldRender => shouldRender;
+
+    /// <summary>
+    /// 是否已经创建过渲染节点。
+    /// </summary>
+    public bool HasRenderNode => lastCreatedNode != null;
 
     #endregion
 
@@ -119,6 +129,7 @@ public class SylvieCatEarComp : ThingComp
         };
 
         var node = new SylvieCatEarRenderNode(Pawn, props, Pawn.Drawer.renderer.renderTree, this);
+        lastCreatedNode = node;
 
         return new List<PawnRenderNode> { node };
     }

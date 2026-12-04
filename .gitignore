@@ -20,3 +20,7 @@ desktop.ini
 .claude/
 
 # ---- 注意：1.6/Assemblies/ 是工坊发布产物，必须保留，勿加忽略规则 ----
+
+# ---- 开发档 Debug 产物 ----
+1.6/AssembliesDev/
+1.7/AssembliesDev/

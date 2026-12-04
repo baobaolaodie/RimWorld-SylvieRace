@@ -21,7 +21,7 @@ public static class SylvieStaticDataManager
         // 在场景卸载时清理静态数据
         LongEventHandler.ExecuteWhenFinished(() =>
         {
-            Log.Message("[SylvieMod] Static data manager initialized");
+            SylvieDebug.Message("[SylvieMod] Static data manager initialized");
         });
     }
 
@@ -31,13 +31,13 @@ public static class SylvieStaticDataManager
     /// </summary>
     public static void ClearAllStaticData()
     {
-        Log.Message("[SylvieMod] Clearing all static data...");
+        SylvieDebug.Message("[SylvieMod] Clearing all static data...");
 
         SylvieCooldownTracker.ClearTrackers();
         SylvieAimingTracker.ClearCache();
         SylvieAnimationRegistry.ClearRegistrations();
         SylvieComponentRegistry.ClearCache();
 
-        Log.Message("[SylvieMod] Static data cleared successfully");
+        SylvieDebug.Message("[SylvieMod] Static data cleared successfully");
     }
 }
