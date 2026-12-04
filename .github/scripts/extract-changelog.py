@@ -15,7 +15,7 @@ def main() -> int:
     version = tag[1:] if tag.startswith("v") else tag
     text = Path("CHANGELOG.md").read_text(encoding="utf-8")
     pattern = re.compile(
-        rf"^## \[{re.escape(version)}\][^\n]*\n(.*?)(?=^## \[|\Z)",
+        rf"^###\s+v?{re.escape(version)}\b[^\n]*\n(.*?)(?=^###\s+v|\Z)",
         re.MULTILINE | re.DOTALL,
     )
     match = pattern.search(text)
