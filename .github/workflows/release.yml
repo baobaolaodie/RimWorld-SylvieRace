@@ -19,10 +19,11 @@ jobs:
       - name: Build release notes
         env:
           GH_TOKEN: ${{ github.token }}
+          PYTHONUTF8: "1"
         run: |
           set -euo pipefail
           TAG="${GITHUB_REF_NAME}"
-          python .github/scripts/extract-changelog.py "$TAG" > manual.md
+          python -X utf8 .github/scripts/extract-changelog.py "$TAG" > manual.md
           gh api "repos/${GITHUB_REPOSITORY}/releases/generate-notes" \
             -f tag_name="$TAG" \
             --jq '.body' > auto.md

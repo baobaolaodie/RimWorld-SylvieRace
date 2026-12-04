@@ -29,7 +29,7 @@ def main() -> int:
         print(f"CHANGELOG section is empty: {version}", file=sys.stderr)
         return 1
 
-    print(body)
+    sys.stdout.buffer.write((body + "\n").encode("utf-8"))
     return 0
 
 
