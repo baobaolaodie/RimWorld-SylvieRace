@@ -73,7 +73,8 @@ gh pr merge --squash --delete-branch
 
 ### 发布
 
-- **发布标记**：每次上传创意工坊后，在**已合入 `master` 的提交**上打 annotated tag（tag 不受分支保护限制）
+- **更新日志**：`CHANGELOG.md` 是唯一版本历史与 Release 正文来源；README 只保留链接。
+- **发布标记**：每次上传创意工坊后，在**已合入 `master` 的提交**上打 annotated tag（tag 不受分支保护限制）。tag 推送会触发 `.github/workflows/release.yml`，自动创建 **draft** Release（手写 CHANGELOG + GitHub 生成段）；review 后再 publish。
 
 ```bash
 git tag -a v1.0.5 <commit> -m "工坊发布 v1.0.5：修复新生成的希尔薇无头发问题"
@@ -81,6 +82,8 @@ git push origin v1.0.5
 ```
 
 **版本号规则**：正式发布用 `vX.Y.Z`；若某版本还在收集反馈阶段，可先标 `vX.Y.Z-pre`，转正时去掉后缀。
+
+**发布顺序**：发布准备 PR（README 版本 + CHANGELOG）→ squash merge → 工坊上传 → tag → 自动 draft Release → review/publish。
 
 > 版本号的唯一声明位置是 `README.md` 的 `**版本**` 行 —— `About/About.xml`、`.csproj` 中均无版本字段，改动时不要遗漏。
 

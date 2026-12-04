@@ -1,0 +1,7 @@
+# 控制 GitHub 自动生成的 What's Changed 清单。
+# 只排除 bot；docs/chore/release-prep PR 仍会出现在生成段，与 dsh-TUI 当前行为一致。
+changelog:
+  exclude:
+    authors:
+      - github-actions
+      - github-actions[bot]
